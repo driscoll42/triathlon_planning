@@ -290,7 +290,11 @@ def test_race_block_build_weeks_track_target_after_floor_raise():
     roles = {r.week_num: r.role for r in recs}
     builds = s[s.Week.map(roles).isin(["base", "build", "overload"])]
     ratios = (builds.Solved_TSS / builds.Target_TSS)
-    assert len(builds) >= 5 and ratios.between(0.9, 1.15).all(), s[["Week", "Matrix_Target_TSS", "StructFloor", "Target_TSS", "Solved_TSS"]]
+    diagnostics = builds.assign(Ratio=ratios)[
+        ["Week", "Matrix_Target_TSS", "StructFloor", "Target_TSS", "Solved_TSS", "Ratio",
+         "Solve_Status", "MIP_Gap"]
+    ]
+    assert len(builds) >= 5 and ratios.between(0.9, 1.15).all(), diagnostics.to_string(index=False)
     raised = s[s.Recalibration.astype(str).str.contains("TARGET_RAISED_TO_STRUCTURE")]
     assert len(raised) >= 1 and (raised.Target_TSS > raised.Matrix_Target_TSS).all()
     assert (raised.Target_TSS >= raised.StructFloor.round()).all()

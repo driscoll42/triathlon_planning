@@ -24,3 +24,4 @@
 | `EXP-018` | `mpc` | Matched performance trends | **`ACTIVE`** | `QUEUED_SPEC` | Require independent benchmarks before interpreting matched sessions. |
 | `EXP-019` | `integrations` | Planned and completed workout matching | **`ACTIVE`** | `QUEUED_SPEC` | Independent session labels are absent. Retain matching and abstain on ambiguous links. |
 | `EXP-020` | `mpc` | Submaximal retest signals | **`ACTIVE`** | `QUEUED_SPEC` | Require verified CP tests before prompting from submaximal efforts. |
+| `EXP-021` | `perf` | Sprint solve concurrency | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Week six missed in 3/5 solo and 5/5 loaded runs. Separating workloads alone cannot guarantee target tracking. |

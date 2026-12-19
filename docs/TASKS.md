@@ -3,14 +3,12 @@
 [Specs](BACKLOG.md) · [Archive](archive/TASKS_COMPLETED.md) · [Coach](COACH.md)
 One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
-## Phase 6 — [PR #49](https://github.com/driscoll42/triathlon_planning/pull/49)
+## Verification
 
-- [~] TASK-071 Verify historical onboarding.
-- [~] TASK-072 Verify incremental daily imports.
-- [~] TASK-073 Review local dashboard.
-- [~] TASK-075 Review session explanations.
-- [~] TASK-076 Review Monday summaries.
-- [~] TASK-079 Review descriptive trends.
+- [~] TASK-080 Sprint variance investigated in EXP-021.
+- [~] TASK-081 Structured workouts and coaching notes (PRD-006).
+- [ ] TASK-082 Stabilize sprint target tracking without widening limits.
+- [ ] TASK-083 Evaluate optional local coaching prose against current notes.
 
 ## Next — [Athlete trials](COACH_WEB.md)
 
