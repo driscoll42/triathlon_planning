@@ -72,6 +72,8 @@ The CLI and loopback-only coach_web.py share build_report. The [journal](../COAC
 
 The CLI and journal share coach_notes.py. It recognizes patterns in prescribed exercises and intervals, shows the next planned day and recalls the last unambiguous result for the same workout code. These cues describe the work. Only imported annotations establish a selection reason. Holds suppress coaching cues. Rendering preserves the stored description and requires no model service.
 
+The [EXP-023](../experiments/EXP-023.md) runner in scripts/study_coach_prose.py evaluates a pinned local model on invented examples. It has no connection to the athlete ledger or dashboard. Keep results.json separate from blind.json during review. The CPU diagnostic writes into a separate cpu directory. No preference score alone authorizes a change to a plan, safety control or dose.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -100,4 +102,5 @@ The CLI and journal share coach_notes.py. It recognizes patterns in prescribed e
 - **`EXP-017` [`ACTIVE` | `QUEUED_SPEC`] — Load reconstruction across missing days:** No certified continuous run loads. Missing days remain unknown.
 - **`EXP-018` [`ACTIVE` | `QUEUED_SPEC`] — Matched performance trends:** Require independent benchmarks before interpreting matched sessions.
 - **`EXP-020` [`ACTIVE` | `QUEUED_SPEC`] — Submaximal retest signals:** Require verified CP tests before prompting from submaximal efforts.
+- **`EXP-023` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Local coaching prose:** Keep deterministic notes. Gemma won 2/8 blind comparisons and CPU warm p95 was 25.4 seconds.
 <!-- LODE_AUTOGEN_END -->

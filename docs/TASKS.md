@@ -7,8 +7,8 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
 - [~] TASK-080 Sprint variance investigated in EXP-021.
 - [~] TASK-081 Structured workouts and coaching notes (PRD-006).
-- [ ] TASK-082 Stabilize sprint target tracking without widening limits.
-- [ ] TASK-083 Evaluate optional local coaching prose against current notes.
+- [~] TASK-082 Sprint regression stabilized (EXP-022).
+- [~] TASK-083 Keep deterministic notes after EXP-023.
 
 ## Next — [Athlete trials](COACH_WEB.md)
 
