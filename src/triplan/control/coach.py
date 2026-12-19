@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from triplan.control.actuals import ActualsStore, CompletedActivity
-from triplan.control import coach_history, coach_review
+from triplan.control import coach_history, coach_notes, coach_review
 from triplan.control.coach_ledger import CheckIn, CoachLedger, SessionOutcome
 from triplan.io.garmin_wellness import compute_wellness_snapshot
 from triplan.io.workout_review import _rolling_48h_peaks
@@ -79,6 +79,8 @@ def build_report(ledger, as_of, zone, view="today", wellness=None):
     plan = ledger.get_plan(as_of)
     rows = ledger.reconcile(as_of, plan)
     check = ledger.check_in(day, as_of)
+    control = ledger.control_state(as_of)
+    on_hold = control["paused"] or control["needs_review"] or (check and check.requires_review)
     sessions, unresolved, anchors, observations, prior = [], [], [], [], []
     for row in rows:
         s = row.session
@@ -97,10 +99,12 @@ def build_report(ledger, as_of, zone, view="today", wellness=None):
                 "code": s.code, "minutes": s.duration_min, "steps": s.description or None,
                 "status": row.status, "reason": row.review_reason}
         if (today - timedelta(days=7)).isoformat() <= s.local_date < day:
-            prior.append({**item, "outcome": asdict(row.outcome) if row.outcome else None,
+            prior.append({**item, **coach_notes.session_notes(row, rows, on_hold),
+                          "outcome": asdict(row.outcome) if row.outcome else None,
                           "explanation": coach_review.explanation(row, plan.revision_id)})
         if day <= s.local_date <= (today + timedelta(days=6)).isoformat():
-            sessions.append({**item, "outcome": asdict(row.outcome) if row.outcome else None,
+            sessions.append({**item, **coach_notes.session_notes(row, rows, on_hold),
+                             "outcome": asdict(row.outcome) if row.outcome else None,
                              "explanation": coach_review.explanation(row, plan.revision_id)})
         if s.anchor and s.local_date >= day:
             anchors.append(item)
@@ -111,7 +115,6 @@ def build_report(ledger, as_of, zone, view="today", wellness=None):
     alpha = None
     if wellness and wellness.date == day and wellness.rmssd_today is not None and wellness.rmssd_baseline_mean is not None:
         alpha = wellness.alpha_d
-    control = ledger.control_state(as_of)
     if control["paused"] or control["needs_review"]:
         action = "Suggestions paused. Review the current plan before resuming."
     elif check and check.requires_review:
@@ -169,7 +172,15 @@ def render(report):
     for s in report["sessions"]:
         lines.append(f"{s['date']}  {s['sport']}  {s['code']}  {s['minutes']:g} min  "
                      f"{s['status']}  [{s['id']}]")
-        if s["steps"]:
+        if s["focus"]:
+            lines.append(s["focus"])
+        if s["coaching_note"]:
+            lines.append("Workout focus · " + s["coaching_note"])
+        lines.extend(s["context"])
+        if s["strength_steps"]:
+            for step in s["strength_steps"]:
+                lines.append("  • " + step["name"] + ("  " + step["dose"] if step["dose"] else ""))
+        elif s["steps"]:
             lines.append(s["steps"])
         lines.extend("  " + line for line in s["explanation"])
     for s in report["unresolved"]:

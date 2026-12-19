@@ -80,19 +80,39 @@ def _sessions(items, report, token):
         form = ""
         if report["view"] in ("today", "review") and item["sport"] != "rest":
             form = _form(report, token, item)
+        status = item["status"].replace("_", " ")
+        if status == "unknown":
+            status = "Scheduled" if item["date"] > report["date"] else "No result yet"
+        title = _esc(item.get("focus") or sport)
         cards.append(f"""<article>
-          <div class="row"><strong>{sport}</strong><b>{item['minutes']:g} min</b></div>
-          <small>{_esc(item['code'])} · {_esc(item['status'].replace('_', ' '))}</small>
-          <p>{_esc(item['steps'] or '')}</p>
-          {_explain(item)}{form}</article>""")
+          <small>{sport} · {_esc(item['code'])} · {_esc(status)}</small>
+          <div class="row"><strong>{title}</strong><b>{item['minutes']:g} min</b></div>
+          {_explain(item)}{_prescription(item)}
+          <details><summary>Plan and activity evidence</summary>{_facts(item.get("explanation", []))}</details>
+          {form}</article>""")
     return "".join(cards) or "<p>No sessions recorded.</p>"
 
 
 def _explain(item):
-    explanation = item.get("explanation")
-    if not explanation:
-        return ""
-    return f"<details><summary>Why this session?</summary>{_facts(explanation)}</details>"
+    note = item.get("coaching_note")
+    context = "".join(f"<p>{_esc(line)}</p>" for line in item.get("context", []))
+    if note:
+        return f'<div class="focus"><strong>Why this session?</strong><p>{_esc(note)}</p>{context}</div>'
+    return context
+
+
+def _prescription(item):
+    steps = item.get("strength_steps")
+    if not steps:
+        return f"<p>{_esc(item['steps'] or '')}</p>"
+    rows = []
+    for step in steps:
+        name = _esc(step["name"])
+        if step["dose"]:
+            rows.append(f'<li><strong>{name}</strong><span>{_esc(step["dose"])}</span></li>')
+        else:
+            rows.append(f'<li class="instruction">{name}</li>')
+    return '<ol class="lifts" aria-label="Strength prescription">' + "".join(rows) + "</ol>"
 
 
 def _facts(data):
