@@ -3,13 +3,9 @@
 [Specs](BACKLOG.md) · [Archive](archive/TASKS_COMPLETED.md) · [Coach](COACH.md)
 One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
-## Verification · [PR #50](https://github.com/driscoll42/triathlon_planning/pull/50)
+## Verification
 
-- [~] TASK-080 Sprint variance investigated in EXP-021.
-- [~] TASK-081 Structured workouts and coaching notes (PRD-006).
-- [~] TASK-082 Sprint regression stabilized (EXP-022).
-- [~] TASK-083 Keep deterministic notes after EXP-023.
-- [~] TASK-084 Trace Ironman taper misses (EXP-024).
+- [!] TASK-084 Capture a recurrence of the Ironman taper miss (EXP-024).
 
 ## Next — [Athlete trials](COACH_WEB.md)
 

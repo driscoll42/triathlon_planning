@@ -49,25 +49,9 @@ Revisit the offline TASK-068 prototype under EXP-016. Include following-week che
 
 After 077 passes, connect the verified preview to the merged TrainingPeaks adapter using the TASK-070 fake first. Bind explicit approval to the exact diff, revision, expiry and control state. Test concurrent edits, retries, pause, partial failure and structured readback. Keep live writes disabled pending a separate release decision and device delivery unverified without evidence.
 
-### TASK-080 — Check race-block test stability
-
-On 63fb3be the time-limited sprint test in tests/test_season_periodization.py reached 1.162 times target in week six during overlapping default and slow suites. Both suites passed separately. Compare the same fixture across isolated and concurrent runs. Record solver gap, time-limit status and TSS ratios before attributing a cause. Preserve current safety limits and the 1.15 test ceiling.
-
-### TASK-081 — Workout coaching notes
-
-[PRD-006](specs/PRD-006-workout-coaching-notes.md) covers readable strength prescriptions and coaching context grounded in plan and ledger evidence.
-
-### TASK-082 — Stabilize sprint target tracking
-
-[EXP-021](experiments/EXP-021.md) found failures even with only one benchmark job. Preregister a comparison of deterministic search budgets and the current time-limited baseline. Report per-week quality, gap, time and any fallback. Preserve the 0.90–1.15 band, safety limits and single-solve policy. Avoid passing by retries.
-
-### TASK-083 — Optional local coaching prose evaluation
-
-Before integration, compare the existing rule-based coach with the installed local model using the same synthetic workout facts. Include a hold, missing evidence, an ambiguous match, a corrected outcome and a double. Blind preference scoring and record latency, memory use, invented claims and any altered prescription. Require faithful doses, abstention on missing evidence and zero hold violations. Keep plan selection, safety controls and writes outside the model.
-
 ### TASK-084 — Reference Ironman taper overshoot
 
-Clean f8bcbc3 passed 557 default tests. The separate slow suite on five workers failed only test_full_matrix_season[reference-ironman]. Maximum taper/race overshoot was 48.7 TSS against the 25 TSS limit. Two Phase B timeouts returned Phase A solutions. The log does not identify which weeks. The fixture, production engine and season code are unchanged from master. Identify the affected week and phase, compare isolated and concurrent runs at the original 3.5-second setting, and measure any proposed fix against the whole season matrix. Keep the 25 TSS ceiling, safety checks and no-retry policy. PR #50 remains draft pending verification.
+[PR #50](https://github.com/driscoll42/triathlon_planning/pull/50) merged after 558 default and 10 slow tests passed. [EXP-024](experiments/EXP-024.md) traced the original 3.5-second budget alone and under load and rejected a longer limit. The old +48.7 TSS result could be week 23 or 24. Its two Phase B warnings lack week IDs. On recurrence, retain the failing week's trace from the slow suite and identify which phase supplied the plan. Keep the 25 TSS ceiling, safety checks and no-retry policy.
 
 ### Phase 6 study questions
 
