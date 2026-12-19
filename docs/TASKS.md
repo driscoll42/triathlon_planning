@@ -5,6 +5,8 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
 ## Verification
 
+- [~] TASK-085 Training progress dashboard (PRD-007).
+
 - [!] TASK-084 Capture a recurrence of the Ironman taper miss (EXP-024).
 
 ## Next — [Athlete trials](COACH_WEB.md)

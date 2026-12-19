@@ -23,6 +23,7 @@
 - **`PRD-004`** (`mpc`): Deterministic coach and plan review — Explain the plan from actuals and preview safe repairs before any calendar change.
 - **`PRD-005`** (`mpc`): Daily coach — Import local history and explain the training week.
 - **`PRD-006`** (`mpc`): Workout coaching notes — Show the purpose and prescription of each workout.
+- **`PRD-007`** (`mpc`): Training progress dashboard — Compare recorded weeks and revisit consistent training with chart guidance.
 
 ## 3. Architectural Decisions Index (`ADR`)
 - **`ADR-001`** (`general`): Adopt Progressive Disclosure & SQLite Lineage Architecture
