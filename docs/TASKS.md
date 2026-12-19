@@ -3,7 +3,7 @@
 [Specs](BACKLOG.md) · [Archive](archive/TASKS_COMPLETED.md) · [Coach](COACH.md)
 One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
-## Phase 6 — Implemented for review
+## Phase 6 — [PR #49](https://github.com/driscoll42/triathlon_planning/pull/49)
 
 - [~] TASK-071 Verify historical onboarding.
 - [~] TASK-072 Verify incremental daily imports.
