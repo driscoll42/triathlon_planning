@@ -9,11 +9,12 @@ from zoneinfo import ZoneInfo
 
 def explanation(row, revision):
     s = row.session
-    role = "race" if s.race else "anchor" if s.anchor else "rest" if s.sport == "rest" else ""
-    lines = [f"Plan {revision[:12]} · {s.phase or 'phase unknown'}",
-             f"Plan purpose · {s.purpose or role or 'unknown'}",
-             f"Selection reason from plan · {s.selection_reason or 'unknown'}",
-             f"Session constraints from plan · {s.constraints or 'unknown'}"]
+    lines = [f"Plan revision · {revision[:12]}"]
+    if s.purpose:
+        lines.append(f"Plan purpose · {s.purpose}")
+    lines.append(f"Selection reason from plan · {s.selection_reason or 'unknown'}")
+    if s.constraints:
+        lines.append(f"Session constraints from plan · {s.constraints}")
     if row.review_reason:
         lines.append(f"Ledger review · {row.review_reason}")
     elif row.activities:
@@ -22,8 +23,6 @@ def explanation(row, revision):
     if row.outcome:
         lines.append(f"Athlete report · {row.outcome.status or 'status unknown'}"
                      f" · effort {row.outcome.effort if row.outcome.effort is not None else 'unknown'}")
-    if not row.activities and not row.outcome and s.sport != "rest":
-        lines.append("No linked activity or athlete report.")
     return lines
 
 

@@ -400,3 +400,31 @@ After 067, prototype offline for EXP-012. Apply busy-day caps and facility closu
 ### [x] TASK-070 — Verify calendar handoff
 
 After 068 and governance controls in 069, inspect the merged TrainingPeaks adapter before extending it. Stage approved diffs against a fake provider. Compare step order, duration, units, targets, pool length, local dates and remote IDs after readback. Test duplicate retry, partial failure, concurrent remote edit, expired approval and pause. Require zero duplicates or silent mismatches. Mark device delivery unverified without independent evidence. No live sync in this task.
+
+## Phase 6 — Daily coaching · 2026-12-19
+
+[PR #49](https://github.com/driscoll42/triathlon_planning/pull/49) merged PRD-005. The clean branch passed 553 default and 10 extended tests in separate runs. A full private import retained 2,014 FIT activities and the repeat changed zero records. All five sources were stale. The dashboard was checked at 390 and 1200 px. Performance comparisons remain descriptive.
+
+### [x] TASK-071 — Historical onboarding
+
+Extend the TASK-064 inventory with a dry-run import of Garmin wellness, FIT and lifting history into private coach storage. Show dates, coverage, duplicates, conflicts and exclusions by source. Verify that repeating an import leaves counts and loads unchanged. Preserve actual import times and mark historical reconstruction explicitly. EXP-017 gates any use of inferred loads.
+
+### [x] TASK-072 — Daily ingestion
+
+Reuse 071 for incremental updates. Checkpoint only successful imports and expose last success, stale sources and rejected records. Test overlap, late corrections, interrupted runs and timezone changes. Keep ambiguous matches in review pending EXP-019. A failed sync must leave the last valid snapshot usable.
+
+### [x] TASK-073 — Local mobile dashboard
+
+Render Today, Week and Review from the shared CLI report. Add a Season view showing plan phases, race dates, anchors and coverage gaps where available. Verify phone and desktop layouts against the same fixture, including missing inputs and paused coaching. Keep personal data local and hide unapproved repair actions.
+
+### [x] TASK-075 — Workout explanations
+
+Show purpose, plan revision, relevant observations and constraints for each session. Identify the source of each claim. Test that missing solver evidence produces an explicit unknown and that a small margin alone never establishes why a workout was selected.
+
+### [x] TASK-076 — Monday review
+
+Use 072 and 075 to summarize adherence, fatigue signals, prior changes and upcoming priorities by local week. Compare 7, 30 and 84 days and show data gaps. Repeated runs on a frozen snapshot must agree. Verify missed uploads, shortened sessions and race weeks without changing the plan.
+
+### [x] TASK-079 — Longitudinal performance
+
+Build comparable-session trends after 072. Display coverage, units, threshold age and device changes. Require EXP-018 for trend interpretation and EXP-020 for retest prompts. Suppress unsupported conclusions and preserve manual CP.

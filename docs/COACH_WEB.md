@@ -15,6 +15,12 @@ Open [the journal](http://127.0.0.1:8765/) on the same device. Stop it with Ctrl
 
 The journal uses the CLI report and ledger, with no plan or calendar actions. Use [coach commands](COACH.md) to manage controls and delete saved feedback.
 
+## Reading the workout
+
+On Today, Week and Review, recognized workouts show their focus alongside the prescription. Strength exercises appear in order with the recorded sets, reps, loads and rest. The coach preserves commas inside parentheses. Unstructured text stays intact if parsing is uncertain.
+
+“Why this session?” explains recognizable work and provides a cue to reflect on. The following day comes from the plan. A previous effort comes from the last resolved occurrence of the same code and sport. Expand “Plan and activity evidence” for the revision, recorded selection reason and constraints. A missing solver rationale stays unknown. A hold suppresses the coaching cue.
+
 ## Timing study
 
 Use separate disposable ledgers for each interface and start every pair from identical data. Prepare one sheet each for pilot, morning and outcome, replacing the group and file name below.

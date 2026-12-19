@@ -35,31 +35,11 @@ The opt-in terminal pilot passes ten scripted action comparisons. Human speed an
 
 [PRD-005](specs/PRD-005-daily-coach.md) · [Local imports](COACH_HISTORY.md) · [Dashboard and paired trials](COACH_WEB.md)
 
-The local workflows are implemented for review. Run the human trials for TASK-069 and TASK-074 separately from scripted checks. EXP-016 failed the fallback gate even after corrections. Reconsider omissions and test on untouched seasons under a fresh preregistration before enabling previews. Keep TASK-078 at the fake boundary. EXP-017 through EXP-020 are registered and awaiting reference data.
-
-### TASK-071 — Historical onboarding
-
-Extend the TASK-064 inventory with a dry-run import of Garmin wellness, FIT and lifting history into private coach storage. Show dates, coverage, duplicates, conflicts and exclusions by source. Verify that repeating an import leaves counts and loads unchanged. Preserve actual import times and mark historical reconstruction explicitly. EXP-017 gates any use of inferred loads.
-
-### TASK-072 — Daily ingestion
-
-Reuse 071 for incremental updates. Checkpoint only successful imports and expose last success, stale sources and rejected records. Test overlap, late corrections, interrupted runs and timezone changes. Keep ambiguous matches in review pending EXP-019. A failed sync must leave the last valid snapshot usable.
-
-### TASK-073 — Local mobile dashboard
-
-Render Today, Week and Review from the shared CLI report. Add a Season view showing plan phases, race dates, anchors and coverage gaps where available. Verify phone and desktop layouts against the same fixture, including missing inputs and paused coaching. Keep personal data local and hide unapproved repair actions.
+The local workflows merged in [PR #49](https://github.com/driscoll42/triathlon_planning/pull/49). Run the human trials for TASK-069 and TASK-074 separately from scripted checks. EXP-016 failed the fallback gate even after corrections. Reconsider omissions and test on untouched seasons under a fresh preregistration before enabling previews. Keep TASK-078 at the fake boundary. EXP-017 through EXP-020 are registered and awaiting reference data.
 
 ### TASK-074 — Fast feedback
 
 Connect morning and post-session forms to the existing ledger. Preserve unknown fields, session IDs, timestamps and corrections. Check that concerns suspend suggestions. Use ten paired scenarios per form, alternating order against the CLI. Target a median below 20 seconds per form with all intended actions correct. Record human results separately from automation.
-
-### TASK-075 — Workout explanations
-
-Show purpose, plan revision, relevant observations and constraints for each session. Identify the source of each claim. Test that missing solver evidence produces an explicit unknown and that a small margin alone never establishes why a workout was selected.
-
-### TASK-076 — Monday review
-
-Use 072 and 075 to summarize adherence, fatigue signals, prior changes and upcoming priorities by local week. Compare 7, 30 and 84 days and show data gaps. Repeated runs on a frozen snapshot must agree. Verify missed uploads, shortened sessions and race weeks without changing the plan.
 
 ### TASK-077 — Protected rescue
 
@@ -69,9 +49,25 @@ Revisit the offline TASK-068 prototype under EXP-016. Include following-week che
 
 After 077 passes, connect the verified preview to the merged TrainingPeaks adapter using the TASK-070 fake first. Bind explicit approval to the exact diff, revision, expiry and control state. Test concurrent edits, retries, pause, partial failure and structured readback. Keep live writes disabled pending a separate release decision and device delivery unverified without evidence.
 
-### TASK-079 — Longitudinal performance
+### TASK-080 — Check race-block test stability
 
-Build comparable-session trends after 072. Display coverage, units, threshold age and device changes. Require EXP-018 for trend interpretation and EXP-020 for retest prompts. Suppress unsupported conclusions and preserve manual CP.
+On 63fb3be the time-limited sprint test in tests/test_season_periodization.py reached 1.162 times target in week six during overlapping default and slow suites. Both suites passed separately. Compare the same fixture across isolated and concurrent runs. Record solver gap, time-limit status and TSS ratios before attributing a cause. Preserve current safety limits and the 1.15 test ceiling.
+
+### TASK-081 — Workout coaching notes
+
+[PRD-006](specs/PRD-006-workout-coaching-notes.md) covers readable strength prescriptions and coaching context grounded in plan and ledger evidence.
+
+### TASK-082 — Stabilize sprint target tracking
+
+[EXP-021](experiments/EXP-021.md) found failures even with only one benchmark job. Preregister a comparison of deterministic search budgets and the current time-limited baseline. Report per-week quality, gap, time and any fallback. Preserve the 0.90–1.15 band, safety limits and single-solve policy. Avoid passing by retries.
+
+### TASK-083 — Optional local coaching prose evaluation
+
+Before integration, compare the existing rule-based coach with the installed local model using the same synthetic workout facts. Include a hold, missing evidence, an ambiguous match, a corrected outcome and a double. Blind preference scoring and record latency, memory use, invented claims and any altered prescription. Require faithful doses, abstention on missing evidence and zero hold violations. Keep plan selection, safety controls and writes outside the model.
+
+### TASK-084 — Reference Ironman taper overshoot
+
+Clean f8bcbc3 passed 557 default tests. The separate slow suite on five workers failed only test_full_matrix_season[reference-ironman]. Maximum taper/race overshoot was 48.7 TSS against the 25 TSS limit. Two Phase B timeouts returned Phase A solutions. The log does not identify which weeks. The fixture, production engine and season code are unchanged from master. Identify the affected week and phase, compare isolated and concurrent runs at the original 3.5-second setting, and measure any proposed fix against the whole season matrix. Keep the 25 TSS ceiling, safety checks and no-retry policy. PR #50 remains draft pending verification.
 
 ### Phase 6 study questions
 

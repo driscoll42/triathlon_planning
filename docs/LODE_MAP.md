@@ -22,6 +22,7 @@
 - **`PRD-003`** (`integrations`): Post-Workout Telemetry Diagnostics, Review Skill, and Multi-Sport Block Review Agents — Add deterministic post-workout/block telemetry briefs, a single-session review skill, and 4 parallel sport-specialist review agents.
 - **`PRD-004`** (`mpc`): Deterministic coach and plan review — Explain the plan from actuals and preview safe repairs before any calendar change.
 - **`PRD-005`** (`mpc`): Daily coach — Import local history and explain the training week.
+- **`PRD-006`** (`mpc`): Workout coaching notes — Show the purpose and prescription of each workout.
 
 ## 3. Architectural Decisions Index (`ADR`)
 - **`ADR-001`** (`general`): Adopt Progressive Disclosure & SQLite Lineage Architecture

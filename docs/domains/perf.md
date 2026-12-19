@@ -29,6 +29,18 @@ Keeping the active post-combo candidate pool $W \le 120$ bounds binary assignmen
 - **Picklable Worker Boundary:** On Windows (`spawn`), worker functions in `perf/stress.py` and `perf/season_validation.py` receive pure Python configs/arguments and construct `Highs` instances strictly inside each child process (never sharing `Highs` C++ objects across processes).
 - **Thread Budgeting:** `perf/stress.py` caps per-worker HiGHS threads to `min(DEFAULT_THREADS, cpu_count // workers)` via `TRI_HIGHS_THREADS` (serial debugging supported via `workers=1` or `TRIPLAN_STRESS_WORKERS=1`).
 
+### Sprint target reproduction (TASK-080)
+
+Run `python scripts/study_sprint_load.py` for the [EXP-021](../experiments/EXP-021.md) paired workload. Inspect the per-week status, MIP gap and TSS ratio in the private output. The gap measures the solver objective bound, not percentage error in the TSS target. A feasible time-limited result can miss a soft target. The regression test reports both quantities and retains the original band.
+
+[EXP-022](../experiments/EXP-022.md) compares the original two-second limit against two fixed node budgets. Run `python scripts/study_sprint_budget.py` to write per-phase data to ignored `data/coach/exp022.json`. The sprint structural-floor test uses 128 nodes per phase, fails on a 30-second watchdog and checks the whole season independently. Production wall-clock limits are unchanged.
+
+### Season target diagnostics (TASK-084)
+
+Run `python -m pytest -m slow -n 5 --dist load -rP` to include the captured diagnostics for passing cases. The matrix keeps 3.5 seconds per phase and the 25 TSS ceiling. Inspect the failing week before attributing an overshoot to a timeout. Each entry in `calls` represents a separate engine invocation, including structural probes. For a two-phase invocation the first result minimizes structural slack (A) and the second optimizes goals (B). An empty B can return A and leave the season fallback count at zero. The trace reports these calls separately.
+
+Run `python scripts/study_ironman_taper.py` for [EXP-024](../experiments/EXP-024.md). It writes one private `data/exp024-*.json` file per season. Compare the solo and five concurrent controls with the longer-budget matrix. The trace observes solver results without changing them.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -41,6 +53,9 @@ Keeping the active post-combo candidate pool $W \le 120$ bounds binary assignmen
 - **`EXP-001` [`SUPERSEDED` | `TIER_1_ISOLATED`] — Multi-Seed HiGHS Race vs Single-Seed Branching Search Benchmark:** SUPERSEDED by EXP-003 (2026-11-21): single deterministic solve outperforms 15-seed x 2-thread race by 2.35-3.70x wall time and 7.0-11.7x CPU thread-seconds at equal objective.
 - **`EXP-003` [`ACTIVE` | `TIER_1_ISOLATED`] — Solver Correctness, Sparse Build and Dominance Pruning Scaling Benchmark:** Single deterministic s_i/Balas-lifted WeekModel achieves 100% optimality across N=40..500 (p95 <= 1.97s for N<=160), beats 15x2 race by 2.35-3.70x wall and 7.0-11.7x CPU-s (superseding EXP-001), and delivers monotone Top-5 plans at gap=0.
 - **`EXP-007` [`ACTIVE` | `TIER_1_ISOLATED`] — Multi-Distance Season Validation on CURRENT_ATHLETE and an Unconstrained Reference Profile:** 8 seasons (4 distances x 2 profiles): 0 fallback weeks, 0 independent Tier-0 violations; time-budget infeasibility is named, volume-target defects are queued.
+- **`EXP-021` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Sprint solve concurrency:** Week six missed in 3/5 solo and 5/5 loaded runs. Separating workloads alone cannot guarantee target tracking.
+- **`EXP-022` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Sprint search budgets:** Use 128 nodes in the sprint regression only. Five identical passing schedules versus five misses at two seconds.
+- **`EXP-024` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Ironman taper and season validation budgets:** No taper miss in six controls. Even 12 seconds left Phase B empty in Ironman week 2. Keep 3.5 seconds and trace each week.
 
 > **Superseded (`perf`):** `ADR-006`, `EXP-001` (`python scripts/lodectx.py trace <ID>`).
 <!-- LODE_AUTOGEN_END -->

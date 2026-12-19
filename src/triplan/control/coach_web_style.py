@@ -21,7 +21,18 @@ h1{font-size:44px;letter-spacing:-.05em;margin:0}
 h2{font-size:19px;margin:20px 0 10px}
 section>h2:first-child{margin-top:0}
 article{background:white;margin:0 0 12px;border:1px solid #dce2d6}
-article .row{font-size:20px}
+article .row{font-size:21px;line-height:1.22;margin:6px 0 14px}
+.row b{white-space:nowrap}
+.focus{background:#f1f7ea;padding:14px 16px;border-radius:12px;margin-bottom:14px}
+.focus p{margin:5px 0 0}
+.lifts{list-style:none;padding:0;margin:0 0 10px;counter-reset:lift}
+.lifts li{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;
+ padding:10px 0;border-bottom:1px solid #e2e9df;align-items:center}
+.lifts li:not(.instruction){counter-increment:lift}
+.lifts li:not(.instruction)::before{content:counter(lift,decimal-leading-zero);grid-row:1/3;
+ font-size:14px;color:#537668;font-variant-numeric:tabular-nums}
+.lifts span{grid-column:2;color:#386359;font-size:15px;font-variant-numeric:tabular-nums}
+.lifts li.instruction{display:block;color:#506860;font-size:15px;font-weight:600}
 article b{font-size:16px;background:#e0f4bf;padding:4px 10px;border-radius:8px}
 small,footer{font-size:14px;color:#506860}
 summary{font-weight:600;color:#13584b;padding:12px 0;cursor:pointer}

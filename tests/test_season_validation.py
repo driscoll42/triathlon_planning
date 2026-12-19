@@ -181,14 +181,35 @@ def test_short_current_athlete_season_clean_and_diagnosed():
     assert any("long ride 180+ min cannot fit" in m for m in res["infeasibility"]), res["infeasibility"]
 
 
+def test_phase_trace_reports_empty_phase_b_even_when_week_is_solved():
+    from scripts.study_ironman_taper import phase_failures
+
+    a = dict(feasible=True, status="OPTIMAL")
+    b = dict(feasible=False, status="TIME_LIMIT_NO_SOLUTION")
+    timed = dict(feasible=True, status="TIME_LIMIT_FEASIBLE")
+    result = {"fallback": 0, "summary_records": [
+        {"Week": 2, "Step_Type": "Build", "calls": [[a, b], [a, timed]]},
+        {"Week": 3, "Step_Type": "Recovery", "calls": [[a, a]]},
+    ]}
+    assert phase_failures(result) == [(2, "Build", 1, [a, b])]
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("distance", sv.DISTANCES)
 @pytest.mark.parametrize("profile_name", ["current", "reference"])
 def test_full_matrix_season(profile_name, distance):
-    res = sv.run_one(profile_name, distance)
+    from scripts.study_ironman_taper import phase_failures, trace_season
+
+    # EXP-024. A returned Phase A schedule can mask an empty Phase B.
+    res = trace_season(profile_name, distance, 3.5)
+    print("Unsolved phases by week, step and call", phase_failures(res))
     assert res["fallback"] == 0
     assert res["violations"] == [], res["violations"][:5]
     assert 0 < res["max_candidates"] <= sv.MAX_CANDIDATES_BUDGET == 120
+    for row in res["summary_records"]:
+        if row["Step_Type"].startswith(("Recovery", "Taper", "Race")):
+            print(row)
+            assert row["Solved_TSS"] - row["Target_TSS"] <= 25.0 + 1e-6, row
     # TASK-038: recovery / taper / race weeks no longer overshoot their targets by more than 25 TSS
     for kind in ("recovery", "taper/race"):
         assert res["tss_by_type"][kind]["max_over"] <= 25.0 + 1e-6, (kind, res["tss_by_type"][kind])

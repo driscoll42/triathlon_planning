@@ -68,6 +68,12 @@ The Today, Week and Review views share a report schema. The terminal pilot is op
 
 The CLI and loopback-only coach_web.py share build_report. The [journal](../COACH_WEB.md) writes check-ins and dated outcomes to CoachLedger. coach_review.py uses the active revision, dated observations and controls to explain sessions and compare local calendar weeks. Its descriptive series keep recording devices separate. Logging a verified test date leaves the threshold unchanged. EXP-018 and EXP-020 gate trend alerts and prompts. Human timing remains open. The offline EXP-016 correction reduced unrelated moves and avoided rejections but exceeded the fallback limit. There is no preview path to the calendar.
 
+### Workout notes (PRD-006)
+
+The CLI and journal share coach_notes.py. It recognizes patterns in prescribed exercises and intervals, shows the next planned day and recalls the last unambiguous result for the same workout code. These cues describe the work. Only imported annotations establish a selection reason. Holds suppress coaching cues. Rendering preserves the stored description and requires no model service.
+
+The [EXP-023](../experiments/EXP-023.md) runner in scripts/study_coach_prose.py evaluates a pinned local model on invented examples. It has no connection to the athlete ledger or dashboard. Keep results.json separate from blind.json during review. The CPU diagnostic writes into a separate cpu directory. No preference score alone authorizes a change to a plan, safety control or dose.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -76,6 +82,7 @@ The CLI and loopback-only coach_web.py share build_report. The [journal](../COAC
 ### Active PRDs
 - **`PRD-004` — Deterministic coach and plan review:** Explain the plan from actuals and preview safe repairs before any calendar change.
 - **`PRD-005` — Daily coach:** Import local history and explain the training week.
+- **`PRD-006` — Workout coaching notes:** Show the purpose and prescription of each workout.
 
 ### Active Architectural Decisions (`ADR`)
 - **`ADR-005` — Implement Three-Tier Closed-Loop Model Predictive Control with Daily Readiness Scaling:** Structure scheduling across Tier-1 daily morning readiness, Tier-2 weekly receding horizon, and Tier-3 mesocycle step cycles.
@@ -95,4 +102,5 @@ The CLI and loopback-only coach_web.py share build_report. The [journal](../COAC
 - **`EXP-017` [`ACTIVE` | `QUEUED_SPEC`] — Load reconstruction across missing days:** No certified continuous run loads. Missing days remain unknown.
 - **`EXP-018` [`ACTIVE` | `QUEUED_SPEC`] — Matched performance trends:** Require independent benchmarks before interpreting matched sessions.
 - **`EXP-020` [`ACTIVE` | `QUEUED_SPEC`] — Submaximal retest signals:** Require verified CP tests before prompting from submaximal efforts.
+- **`EXP-023` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Local coaching prose:** Keep deterministic notes. Gemma won 2/8 blind comparisons and CPU warm p95 was 25.4 seconds.
 <!-- LODE_AUTOGEN_END -->

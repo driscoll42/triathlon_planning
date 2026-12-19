@@ -274,23 +274,47 @@ def test_raised_target_is_max_of_matrix_and_floor():
     assert raised_target(230.0, 221.7) == 230.0     # a target above the floor is never lowered
 
 
-def test_race_block_build_weeks_track_target_after_floor_raise():
+def test_race_block_build_weeks_track_target_after_floor_raise(monkeypatch):
     """TASK-041 / ADR-025: race-block build weeks solved at 1.1-1.5x target (structure floor ~222 vs target 140-211)."""
     import contextlib
     import io
 
     from triplan.control.season import generate_closed_loop_season_schedule
     from triplan.physiology.athlete_profile import CURRENT_ATHLETE as P
+    from triplan.perf.season_validation import check_season
+    from triplan.solver import safety_constraints
+    import highspy
+
+    # EXP-022: hold search work fixed even on busy xdist workers. The wall
+    # clock is only a watchdog. Production and the timed benchmark are unchanged.
+    original = safety_constraints.run_and_check
+    phases = []
+
+    def bounded_phase(h):
+        assert h.setOptionValue("mip_max_nodes", 128) == highspy.HighsStatus.kOk
+        result = original(h)
+        phases.append(result.status)
+        assert result.model_status != highspy.HighsModelStatus.kTimeLimit
+        assert result.has_solution, result.status
+        return result
+
+    monkeypatch.setattr(safety_constraints, "run_and_check", bounded_phase)
 
     recs = []
     with contextlib.redirect_stdout(io.StringIO()):
         # base_tss=120 ensures the structural floor sits above 1.15 * matrix_target even with lighter 8020_library options.
         _, s = generate_closed_loop_season_schedule(profile=P, distance="sprint", base_tss=120.0, weeks_to_race=8,
-                                                    reentry_weeks=0, time_limit_per_week=2.0, collect=recs)
+                                                    reentry_weeks=0, time_limit_per_week=30.0, collect=recs)
+    assert phases and len(recs) == 8 and all(r.solved for r in recs)
+    assert not check_season(recs, P)
     roles = {r.week_num: r.role for r in recs}
     builds = s[s.Week.map(roles).isin(["base", "build", "overload"])]
     ratios = (builds.Solved_TSS / builds.Target_TSS)
-    assert len(builds) >= 5 and ratios.between(0.9, 1.15).all(), s[["Week", "Matrix_Target_TSS", "StructFloor", "Target_TSS", "Solved_TSS"]]
+    diagnostics = builds.assign(Ratio=ratios)[
+        ["Week", "Matrix_Target_TSS", "StructFloor", "Target_TSS", "Solved_TSS", "Ratio",
+         "Solve_Status", "MIP_Gap"]
+    ]
+    assert len(builds) >= 5 and ratios.between(0.9, 1.15).all(), diagnostics.to_string(index=False)
     raised = s[s.Recalibration.astype(str).str.contains("TARGET_RAISED_TO_STRUCTURE")]
     assert len(raised) >= 1 and (raised.Target_TSS > raised.Matrix_Target_TSS).all()
     assert (raised.Target_TSS >= raised.StructFloor.round()).all()
