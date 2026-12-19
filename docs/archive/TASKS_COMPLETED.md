@@ -428,3 +428,23 @@ Use 072 and 075 to summarize adherence, fatigue signals, prior changes and upcom
 ### [x] TASK-079 — Longitudinal performance
 
 Build comparable-session trends after 072. Display coverage, units, threshold age and device changes. Require EXP-018 for trend interpretation and EXP-020 for retest prompts. Suppress unsupported conclusions and preserve manual CP.
+
+## Sprint stability and workout coaching · [PR #50](https://github.com/driscoll42/triathlon_planning/pull/50)
+
+EXP-021 found sprint misses in both workloads. PRD-006 added structured coaching notes. EXP-022 stabilized the sprint regression at 128 nodes per phase. EXP-023 rejected local model integration. The merged code passed 558 default and 10 slow tests.
+
+### [x] TASK-080 — Check race-block test stability
+
+On 63fb3be the time-limited sprint test in tests/test_season_periodization.py reached 1.162 times target in week six during overlapping default and slow suites. Both suites passed separately. Compare the same fixture across isolated and concurrent runs. Record solver gap, time-limit status and TSS ratios before attributing a cause. Preserve current safety limits and the 1.15 test ceiling.
+
+### [x] TASK-081 — Workout coaching notes
+
+[PRD-006](specs/PRD-006-workout-coaching-notes.md) covers readable strength prescriptions and coaching context grounded in plan and ledger evidence.
+
+### [x] TASK-082 — Stabilize sprint target tracking
+
+[EXP-021](experiments/EXP-021.md) found failures even with only one benchmark job. Preregister a comparison of deterministic search budgets and the current time-limited baseline. Report per-week quality, gap, time and any fallback. Preserve the 0.90–1.15 band, safety limits and single-solve policy. Avoid passing by retries.
+
+### [x] TASK-083 — Optional local coaching prose evaluation
+
+Before integration, compare the existing rule-based coach with the installed local model using the same synthetic workout facts. Include a hold, missing evidence, an ambiguous match, a corrected outcome and a double. Blind preference scoring and record latency, memory use, invented claims and any altered prescription. Require faithful doses, abstention on missing evidence and zero hold violations. Keep plan selection, safety controls and writes outside the model.
