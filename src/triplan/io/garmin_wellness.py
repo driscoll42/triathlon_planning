@@ -107,8 +107,6 @@ def compute_wellness_snapshot(
     window_days: int = 28,
 ) -> WellnessSnapshot:
     """Loads Garmin wellness JSONs and computes unified ``alpha_d`` in ``[0.60, 1.00]``."""
-    from triplan.control.mpc import ClosedLoopMPCController
-
     wdir = Path(wellness_dir) if wellness_dir is not None else default_wellness_dir()
     hrv_map = _load_hrv_map(wdir)
     rhr_map = _load_rhr_map(wdir)
@@ -131,6 +129,14 @@ def compute_wellness_snapshot(
                 sleep_score=None,
                 alpha_d=1.0,
             )
+
+    return wellness_from_maps(target_date, hrv_map, rhr_map, sleep_map, window_days)
+
+
+def wellness_from_maps(target_date: str, hrv_map: dict, rhr_map: dict, sleep_map: dict,
+                       window_days: int = 28) -> WellnessSnapshot:
+    """Apply the same readiness calculation to dated ledger observations or raw exports."""
+    from triplan.control.mpc import ClosedLoopMPCController
 
     rmssd_today = hrv_map.get(target_date)
     rmssd_mean, rmssd_std = _trailing_stats(hrv_map, target_date, window_days)

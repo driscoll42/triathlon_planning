@@ -58,10 +58,24 @@ Instead of post-hoc weekly strain throttling, `control/carry.py` passes `WeekCar
    - **Walk-jog ladder (`control/periodization.py`):** while the in-model re-entry flag holds (`profile.reentry_phase` and run CTL below the exit), `next_walkjog_stage()` climbs `WALKJOG_LADDER` (1:1 x 20 min, 2:1 x 25, 3:1 x 30, 4:1 x 35) one rung per base/build/overload week, holds in deload weeks and resets to 0 once re-entry ends; `cfg.walkjog_stage` and the `WalkJog` summary column expose it. The `RUN_RW_*` library rows that realise the rungs, with strain from `physiology/load_model.run_walk_mechanical_strain`, landed in `TASK-058` (`ADR-037`): `filter_walkjog_workouts()` offers a row only at a rung that allows its run share and length (none at rung 0) and only removes candidates.
 6. **Diagnostics (`control/feasibility.py`):** Attaches `summary.attrs["infeasibility"]` explaining time-budget limits, Tier-1 relaxations, raised targets, and (when `diagnose_single_run=True`) per-week single-run binding causes (`attribute_single_run_week`).
 
+## 4. Local coach (PRD-004)
+
+[Command guide](../COACH.md). The coach subcommand routes to control/coach.py before the demo pipeline. CoachLedger in control/coach_ledger.py stores timestamped plan revisions, actuals, check-ins, outcomes and controls in ignored data/coach/ledger.sqlite3. Current reports may read Garmin wellness. Historical reports require dated evidence and exclude unversioned readiness. The controller and solver defaults are unchanged.
+
+The Today, Week and Review views share a report schema. The terminal pilot is opt-in pending athlete testing. Run scripts/replay_coach.py to inventory or replay the private corpus. The cold-start comparison, protected repair experiment and research screens have no path to automatic adoption. EXP-012 blocks public repair proposals. See the individual study notes for eligibility and timing limitations.
+
+### Daily coach (PRD-005)
+
+The CLI and loopback-only coach_web.py share build_report. The [journal](../COACH_WEB.md) writes check-ins and dated outcomes to CoachLedger. coach_review.py uses the active revision, dated observations and controls to explain sessions and compare local calendar weeks. Its descriptive series keep recording devices separate. Logging a verified test date leaves the threshold unchanged. EXP-018 and EXP-020 gate trend alerts and prompts. Human timing remains open. The offline EXP-016 correction reduced unrelated moves and avoided rejections but exceeded the fallback limit. There is no preview path to the calendar.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
 ## Registered Lineage (`mpc`)
+
+### Active PRDs
+- **`PRD-004` — Deterministic coach and plan review:** Explain the plan from actuals and preview safe repairs before any calendar change.
+- **`PRD-005` — Daily coach:** Import local history and explain the training week.
 
 ### Active Architectural Decisions (`ADR`)
 - **`ADR-005` — Implement Three-Tier Closed-Loop Model Predictive Control with Daily Readiness Scaling:** Structure scheduling across Tier-1 daily morning readiness, Tier-2 weekly receding horizon, and Tier-3 mesocycle step cycles.
@@ -70,4 +84,15 @@ Instead of post-hoc weekly strain throttling, `control/carry.py` passes `WeekCar
 - **`ADR-028` — Alternating long-run / long-ride keystone weeks in long-course race-block builds:** 70.3/IM race-block build/overload weeks alternate a long-run and a long-ride mandatory anchor; deload roles keep ADR-023; Tier-0 never moves.
 - **`ADR-033` — Distance-aware long-ride keystone ladder in long-course builds:** 70.3/IM long-ride keystone weeks climb 180->210-300/360 min (BIKE_LC_OUT_*), one rung above the last ride, step-down on a dropped Bike anchor.
 - **`ADR-036` — Interval-parsed durability, TTE progression and variety goals, Phase enum, walk-jog re-entry block:** Durability = f(parsed intervals); week phase is a Phase enum, never a substring.
+
+### Empirical Experiments (`EXP`)
+- **`EXP-011` [`ACTIVE` | `QUEUED_SPEC`] — Cold-start load history:** Observed replay lacks certified continuous daily load; synthetic equilibrium missed a reference ODI block.
+- **`EXP-012` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Protected midweek rescue:** 149/303 simulated misses had verified full recovery. Cross-week and session-window rejections and a median of two unrelated moves keep previews disabled.
+- **`EXP-013` [`ACTIVE` | `QUEUED_SPEC`] — Readiness forecast calibration:** Preflight found zero prospectively paired days. Keep the existing readiness rule.
+- **`EXP-014` [`ACTIVE` | `QUEUED_SPEC`] — Localized load and solve cost:** No labeled weeks for local tissue load. Keep global strain and all existing safety limits.
+- **`EXP-015` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Illness and sensor alerts:** Synthetic recorder shifts failed detection or false-alarm gates. No independently labeled illness episodes.
+- **`EXP-016` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Protected rescue with minimal moves and next-week checks:** Corrected offline replay restored 153/303 simulated misses with zero rejections but 150 fallbacks exceeded 139. Keep previews disabled.
+- **`EXP-017` [`ACTIVE` | `QUEUED_SPEC`] — Load reconstruction across missing days:** No certified continuous run loads. Missing days remain unknown.
+- **`EXP-018` [`ACTIVE` | `QUEUED_SPEC`] — Matched performance trends:** Require independent benchmarks before interpreting matched sessions.
+- **`EXP-020` [`ACTIVE` | `QUEUED_SPEC`] — Submaximal retest signals:** Require verified CP tests before prompting from submaximal efforts.
 <!-- LODE_AUTOGEN_END -->
