@@ -4,6 +4,7 @@
 Three-tier Closed-Loop Model Predictive Control (`ADR-005`), generated 3:1 mesocycle season matrices and CP test lockouts (`TASK-026`, `ADR-011`), cross-week state carry-in (`ADR-019`), long-course alternating keystones (`ADR-028`), deload/re-entry/structural-floor target policies (`ADR-021`, `ADR-023`, `ADR-025`), and season-level infeasibility & single-run attribution diagnostics (`TASK-027`, `TASK-046`).
 
 ## 2. Key Modules & Entrypoints
+- `control/coach_progress.py` (PRD-007) renders retrospective blocks from reconciled activities and existing comparison groups. [Reading Progress](../COACH_WEB.md#reading-progress) explains coverage and historical thresholds.
 - [`src/triplan/control/mpc.py`](file:///C:/Users/drisc/PycharmProjects/triathlon_planning/src/triplan/control/mpc.py): `ClosedLoopMPCController`, unified Tier-1 daily readiness scaling ($\alpha_d \in [0.60, 1.00]$), `reoptimize_remaining_week()` intra-week receding-horizon re-solve, `advance_state_from_actuals()`, Tier-2 e1RM Kalman filtering, and weekly execution recalibration.
 - [`src/triplan/control/actuals.py`](file:///C:/Users/drisc/PycharmProjects/triathlon_planning/src/triplan/control/actuals.py): `ActualsStore` and `CompletedActivity` persisting realized activities with 7-zone TiZ, TSS, ANS cost, and mechanical strain to advance `AthletePhysiologicalState` from actuals (`TASK-025`).
 - [`src/triplan/io/garmin_wellness.py`](file:///C:/Users/drisc/PycharmProjects/triathlon_planning/src/triplan/io/garmin_wellness.py): `WellnessSnapshot` and `compute_wellness_snapshot()` reading `data/garmin/wellness/{hrv_summaries,daily_summaries,sleep_summaries}.json` (28-day rolling HRV rMSSD & RHR mean/SD + sleep score) into unified $\alpha_d$.
@@ -83,6 +84,7 @@ The [EXP-023](../experiments/EXP-023.md) runner in scripts/study_coach_prose.py 
 - **`PRD-004` — Deterministic coach and plan review:** Explain the plan from actuals and preview safe repairs before any calendar change.
 - **`PRD-005` — Daily coach:** Import local history and explain the training week.
 - **`PRD-006` — Workout coaching notes:** Show the purpose and prescription of each workout.
+- **`PRD-007` — Training progress dashboard:** Compare recorded weeks and revisit consistent training with chart guidance.
 
 ### Active Architectural Decisions (`ADR`)
 - **`ADR-005` — Implement Three-Tier Closed-Loop Model Predictive Control with Daily Readiness Scaling:** Structure scheduling across Tier-1 daily morning readiness, Tier-2 weekly receding horizon, and Tier-3 mesocycle step cycles.

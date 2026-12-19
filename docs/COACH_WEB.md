@@ -15,6 +15,17 @@ Open [the journal](http://127.0.0.1:8765/) on the same device. Stop it with Ctrl
 
 The journal uses the CLI report and ledger, with no plan or calendar actions. Use [coach commands](COACH.md) to manage controls and delete saved feedback.
 
+## Reading Progress
+
+Choose 4, 8 or 12 weeks and a date. View ends at the last completed Sunday on or before that date. Most consistent block searches the selected ledger for weeks with at least three distinct endurance or strength days. Ties favor more training days, then a later finish. Use a ledger with [imported activities](COACH_HISTORY.md). A plan alone has no recorded training.
+
+1. Start with weekly hours and the daily grid. Look for a repeatable pattern across several weeks. Compare the sport mix in the two halves. The percentage compares total logged time with the preceding equal window. A change in upload coverage can move that number. Other includes walks. Lifting exports alone have no duration.
+2. Read training stress score (TSS) alongside time. Check the count of positively scored endurance sessions first. If similar hours have very different scores, check sport mix, power coverage and thresholds. FIT imports use the profile at import. Historical stress and zone totals may be misleading.
+3. Read zone percentages against classified minutes. Strength stays out. The weekly easy target applies to complete endurance weeks. Missing zone minutes stay unclassified.
+4. Repeated efforts shows the most frequently observed group per measure with at least two dates. Use the daily medians to identify sessions worth comparing in similar conditions. A change between two dots alone cannot establish a fitness gain.
+
+This is a retrospective view of available records. It does not reconstruct what was known on each date or fill gaps with rest. Today’s action remains separate below the charts.
+
 ## Reading the workout
 
 On Today, Week and Review, recognized workouts show their focus alongside the prescription. Strength exercises appear in order with the recorded sets, reps, loads and rest. The coach preserves commas inside parentheses. Unstructured text stays intact if parsing is uncertain.

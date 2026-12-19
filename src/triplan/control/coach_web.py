@@ -12,8 +12,9 @@ from zoneinfo import ZoneInfo
 from .coach import build_report, current_wellness
 from .coach_ledger import CheckIn, SessionOutcome
 from .coach_web_style import CSS
+from . import coach_progress
 
-VIEWS = ("today", "week", "review", "season")
+VIEWS = ("today", "week", "progress", "review", "season")
 
 
 def _esc(value):
@@ -153,7 +154,7 @@ def _season(plan):
     return "".join(result)
 
 
-def render_page(report, plan, token, saved=False):
+def render_page(report, plan, token, saved=False, dashboard=None):
     view = report["view"]
     day = date.fromisoformat(report["date"])
     nav = "".join(f'<a href="/{v}" aria-current="{"page" if view == v else "false"}">{v.title()}</a>'
@@ -161,7 +162,9 @@ def render_page(report, plan, token, saved=False):
     alpha = report["alpha_d"]
     score = "Unavailable" if alpha is None else f"{alpha:.2f}"
     body = []
-    if view == "today":
+    if view == "progress":
+        body.append(dashboard or "")
+    elif view == "today":
         body.extend([f'<article>{_form(report, token)}</article>', "<h2>On the plan</h2>",
                      _sessions(report["sessions"], report, token)])
     elif view == "week":
@@ -190,7 +193,7 @@ def render_page(report, plan, token, saved=False):
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{view.title()} · Triplan</title><style>{CSS}</style></head>
     <body><header><strong>◢ TRIPLAN</strong><small>{day:%a, %b %d, %Y}</small></header>
-    <nav>{nav}</nav><main><aside><small>{_esc(report['plan_id'] or 'No plan')}</small>
+    <nav>{nav}</nav><main class="{view}"><aside><small>{_esc(report['plan_id'] or 'No plan')}</small>
     <h1>{view.title()}</h1><p>{_esc(report['action'])}</p>
     <div class="row">Readiness<b>{score}</b></div>
     <div class="row">Check-in<b>{'Saved' if report['check_in'] else 'Missing'}</b></div>
@@ -276,15 +279,25 @@ def make_server(ledger, zone, port):
             if self.headers.get("Host") != self._host():
                 return self._reply(403)
             path = self.path.removesuffix("?saved")
+            route, _, query = self.path.partition("?")
+            if route == "/progress":
+                path = route
             if path not in ("/", *("/" + v for v in VIEWS)):
                 return self._reply(404)
             view = path[1:] or "today"
             now = datetime.now(timezone.utc)
-            report = build_report(ledger, now, zone, "today" if view == "season" else view,
+            dashboard = None
+            if view == "progress":
+                try:
+                    options = coach_progress.options(query, now.astimezone(ZoneInfo(zone)).date())
+                except ValueError:
+                    return self._reply(400, '<a href="/progress">Reset date and range</a>')
+                dashboard = coach_progress.render(ledger, now, **options)
+            report = build_report(ledger, now, zone, "today" if view in ("season", "progress") else view,
                                   current_wellness(ledger, now, zone))
             report["view"] = view
             plan = ledger.get_plan(now) if view == "season" else None
-            self._reply(200, render_page(report, plan, token, self.path.endswith("?saved")))
+            self._reply(200, render_page(report, plan, token, self.path.endswith("?saved"), dashboard))
 
         def do_POST(self):
             if (self.headers.get("Host") != self._host() or self.headers.get("Origin") != "http://" + self._host()

@@ -7,6 +7,8 @@ from bs4 import BeautifulSoup
 import pytest
 
 from triplan.control import coach_web
+from triplan.control.actuals import CompletedActivity
+from triplan.control import coach_progress
 from triplan.control.coach_ledger import CoachLedger
 
 
@@ -81,6 +83,46 @@ def test_empty_and_paused_views(app):
         if view == "week":
             assert "No sessions recorded" in page.text and "R1" in page.text
     assert ledger.path.read_bytes() == before
+
+
+def test_progress_archive(app):
+    ledger, request = app
+    now = datetime.now(timezone.utc)
+    for a in [
+        CompletedActivity("prior", "2020-05-31", "Run", 60),
+        CompletedActivity("a", "2020-06-01", "Brick", 60, 40, brick_run_min=15,
+                          zones7_min={"Z1": 40, "ZX": 10}),
+        CompletedActivity("b", "2020-06-01", "Strength", 30, 12, zones7_min={"Z5": 30}),
+        CompletedActivity("c", "2020-06-28", "Run", 30),
+        CompletedActivity("later", "2020-06-29", "Run", 500),
+    ]:
+        ledger.record_actual(a, available_at=now, timezone="UTC")
+    before = ledger.path.read_bytes()
+    status, page = request("/progress?end=2020-07-01&weeks=4")
+    assert status == 200
+    assert "2h 00m" in page.text and "+100%" in page.text and "2 / 28" in page.text
+    assert "Bike 45m" in page.text and "Run 45m" in page.text
+    assert "80% of classified" in page.text and "1 of 2 sessions scored" in page.text
+    assert len(page.select(".grid i")) == 28
+    assert "2020-06-29" not in page.text
+    assert request("/progress?end=active")[0] == 200
+    assert ledger.path.read_bytes() == before
+
+
+def test_progress_prefers_distinct_days():
+    today = datetime(2026, 12, 20).date()
+    opts = coach_progress.options("end=active&weeks=4", today)
+    assert str(opts["latest"]) == "2026-12-13"
+    items = [CompletedActivity(str(i), day, "Run", 30) for i, day in enumerate(
+        ["2020-06-01", "2020-06-02", "2020-06-03"] + ["2021-01-01"] * 6)]
+    assert str(coach_progress.active_end(items, 4, opts["latest"])) == "2020-06-07"
+
+
+def test_progress_bad_filters(app):
+    ledger, request = app
+    for query in ("weeks=0", "weeks=4&weeks=8", "end=9999-01-01", "end=oops", "q=1"):
+        assert request("/progress?" + query)[0] == 400
+    assert not ledger.path.exists()
 
 
 def test_private_local_feedback(app):
