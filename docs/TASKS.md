@@ -3,7 +3,7 @@
 [Specs](BACKLOG.md) · [Archive](archive/TASKS_COMPLETED.md) · [Coach](COACH.md)
 One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
-## Verification
+## Verification · [PR #50](https://github.com/driscoll42/triathlon_planning/pull/50)
 
 - [~] TASK-080 Sprint variance investigated in EXP-021.
 - [~] TASK-081 Structured workouts and coaching notes (PRD-006).
