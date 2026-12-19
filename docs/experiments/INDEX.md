@@ -27,3 +27,4 @@
 | `EXP-021` | `perf` | Sprint solve concurrency | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Week six missed in 3/5 solo and 5/5 loaded runs. Separating workloads alone cannot guarantee target tracking. |
 | `EXP-022` | `perf` | Sprint search budgets | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Use 128 nodes in the sprint regression only. Five identical passing schedules versus five misses at two seconds. |
 | `EXP-023` | `mpc` | Local coaching prose | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Keep deterministic notes. Gemma won 2/8 blind comparisons and CPU warm p95 was 25.4 seconds. |
+| `EXP-024` | `perf` | Ironman taper and season validation budgets | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | No taper miss in six controls. Even 12 seconds left Phase B empty in Ironman week 2. Keep 3.5 seconds and trace each week. |
