@@ -55,7 +55,7 @@ nav{z-index:2}
 .progress aside h1{display:none}
 .progress h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.035em}
 .progress h2{margin:0 0 5px}
-.progress p{line-height:1.55;color:#435e57}
+.progress section p{line-height:1.55;color:#435e57}
 .toolbar,.links,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .toolbar{justify-content:space-between}
 .toolbar form{display:flex;gap:6px;max-width:100%}
