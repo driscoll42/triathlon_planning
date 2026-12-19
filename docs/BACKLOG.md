@@ -65,6 +65,10 @@ On 63fb3be the time-limited sprint test in tests/test_season_periodization.py re
 
 Before integration, compare the existing rule-based coach with the installed local model using the same synthetic workout facts. Include a hold, missing evidence, an ambiguous match, a corrected outcome and a double. Blind preference scoring and record latency, memory use, invented claims and any altered prescription. Require faithful doses, abstention on missing evidence and zero hold violations. Keep plan selection, safety controls and writes outside the model.
 
+### TASK-084 — Reference Ironman taper overshoot
+
+Clean f8bcbc3 passed 557 default tests. The separate slow suite on five workers failed only test_full_matrix_season[reference-ironman]. Maximum taper/race overshoot was 48.7 TSS against the 25 TSS limit. Two Phase B timeouts returned Phase A solutions. The log does not identify which weeks. The fixture, production engine and season code are unchanged from master. Identify the affected week and phase, compare isolated and concurrent runs at the original 3.5-second setting, and measure any proposed fix against the whole season matrix. Keep the 25 TSS ceiling, safety checks and no-retry policy. PR #50 remains draft pending verification.
+
 ### Phase 6 study questions
 
 - **EXP-016** Compare the frozen EXP-012 prototype with a disruption penalty and following-week checks, changing one factor at a time. Reuse the eight seasons and original recovery, churn, safety and runtime gates.

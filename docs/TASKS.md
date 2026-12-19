@@ -9,6 +9,7 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 - [~] TASK-081 Structured workouts and coaching notes (PRD-006).
 - [~] TASK-082 Sprint regression stabilized (EXP-022).
 - [~] TASK-083 Keep deterministic notes after EXP-023.
+- [ ] TASK-084 Investigate reference Ironman taper overshoot blocking PR #50.
 
 ## Next — [Athlete trials](COACH_WEB.md)
 
