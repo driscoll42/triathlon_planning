@@ -499,7 +499,13 @@ def run_hybrid_athlete_demo():
 
 
 def main():
-    """Run the full demo pipeline (16-week schedule, single deterministic solve, closed-loop MPC, hybrid athlete)."""
+    """Route local coach commands before the legacy demo can write plan files."""
+    import sys
+
+    if sys.argv[1:2] == ["coach"]:
+        from triplan.control.coach import main as coach_main
+        return coach_main(sys.argv[2:])
+
     # Initialize 3-sport Olympic profile with 85/15 default
     triv.set_distance_profile('olympic')
     wkend_wts_df, _wkday_wts_df = load_workouts()

@@ -60,6 +60,10 @@ Alactic strides ($\le 20$ s, Zone 5) carry weight 0. Easy Z1/Z2 minutes are free
 - **Walk-Jog Impact Model (`TASK-023`):** `load_model.run_walk_mechanical_strain(run_zone_minutes, walk_min)` = run-zone strain + `walk_min` x `walk_dose_fraction()` x one Zone 1 run minute, where the fraction is the stride-count x (peak GRF)$^3$ ratio of walking to easy running (110 vs 170 steps/min, 1.2 vs 2.2 BW) inflated by a x2 safety factor (about 0.21): deliberately conservative so a walk component can never loosen the in-model ACWR / strain / ODI rows. All constants are priors pending `EXP-006`.
 - **Lumbar & Shoulder Protection:** Heavy deadlifts impose $18.45\text{ kN}$ compressive / $3.28\text{ kN}$ shear load (`HEUR-004` $\pm 24\text{h}$ run lockout; synergistic with swim); heavy upper press excludes same-day CSS threshold swim; barbell sets $\ge 60\%$ keep capped $\le 75\text{ lb}$ dumbbells for unilateral/hypertrophy work (`ADR-008`).
 
+### Descriptive history (PRD-005)
+
+The [coach review](../COACH.md#weekly-review-and-performance-history) reports FIT efficiency, decoupling, lifting estimates and manual test age by position. It leaves thresholds and ADR-011 triggers unchanged. EXP-018 and EXP-020 require independent benchmarks for interpretation.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 

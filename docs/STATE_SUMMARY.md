@@ -6,6 +6,7 @@ The **Triathlon Workout & Season Planner** is a high-performance mathematical mo
 - **Primary Stack:** Python 3.14+, `highspy` (HiGHS C++ MILP solver), `pandas`, `numpy`, `openpyxl`.
 - **Integrations:** TrainingPeaks Private REST API, Garmin Health API / Connect, 80/20 Endurance Library scraper, and multi-device `.fit` activity parser (`src/triplan/io/fit_ingest.py`, `TASK-024`, `SPEC.md`/`ADR-010`).
 - **Lineage & Context Engine:** SQLite WAL + FTS5 BM25 (`docs/.context/lode.db`) managed via `scripts/lodectx.py`.
+- **[Local coach](COACH.md):** `python -m triplan coach` reads dated evidence from a private SQLite ledger. Reports leave plans unchanged. Repair and calendar experiments are offline.
 - **Primary Data Sources:** `data/workout_library.csv` (single validated workout library, 7-zone, explicit flags; `ADR-014`) and `config/athlete_profile.yaml` (validated athlete profile). `data/{Run,Bike,Swim}.xlsx` are the raw 80/20 scrape cache, read only at build time.
 
 ## 2. Core Subsystems & Module Boundaries

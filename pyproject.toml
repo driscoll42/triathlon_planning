@@ -21,6 +21,7 @@ dependencies = [
     "PyYAML>=6",
     "tqdm>=4.66",  # progress bar for TrainingPeaks sync (triplan.io.trainingpeaks)
     "fitparse>=1.2",  # multi-device .fit activity ingestion (triplan.io.fit_ingest)
+    "tzdata; platform_system == 'Windows'",  # IANA local training dates
 ]
 
 [project.optional-dependencies]

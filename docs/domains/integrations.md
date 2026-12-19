@@ -43,6 +43,14 @@ TrainingPeaks private REST API authentication and workout syncing, 80/20 Enduran
 5. **Tacx Neo 2T Smart Trainer (`HEUR-006`):**
    - Zero spin-down calibration; execute all CP/MLSS tests in **Slope/Incline mode** (+1.5% to +2.0%, Road Feel Off, Downhill Drive Off — never ERG); keep plugged into AC power; discard inductive `left_right_balance`.
 
+## 5. Offline coach handoff (TASK-070)
+
+The [local coach](../COACH.md) imports CSV, FIT and ActualsStore inputs explicitly. The io/coach_handoff.py contract stages payloads against FakeCalendar only. Approval binds plan and preview revisions, control state, local dates, structured steps and remote baselines. Retries verify receipts. Readback verifies the staged payload and remote ID. This cannot verify Garmin delivery or the semantic accuracy of a source prescription. The separate TrainingPeaks sync command is outside coach control.
+
+## 6. Local cache updates (PRD-005)
+
+The [history commands](../COACH_HISTORY.md) in control/coach_history.py import FIT, Garmin wellness and lifting records with the checkpoint in one SQLite transaction. Incremental scans recheck ride duplicates and preserve earlier snapshots. The daily loop reads local files. Current reports prefer the imported wellness series. Historical reports exclude observations imported after the cutoff. Missing days stay unknown under EXP-017 and uncertain links remain under review pending EXP-019. EXP-016 still blocks TASK-078.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -61,4 +69,5 @@ TrainingPeaks private REST API authentication and workout syncing, 80/20 Enduran
 
 ### Empirical Experiments (`EXP`)
 - **`EXP-005` [`ACTIVE` | `TIER_1_ISOLATED`] — Multi-Device FIT Ingestion Parser and Hardware Invariant Validation:** Validated triplan.io.fit_ingest on 8 synthetic tests (Fixtures A-F) + 6 real FIT fixtures and 2,020-file corpus sweep: 100% parse success (0 errors), 660 Stryd CIQ runs, 64 treadmill runs, 85 pool swims (mean elapsed/active 1.272x), and 6 <300s duplicates dropped.
+- **`EXP-019` [`ACTIVE` | `QUEUED_SPEC`] — Planned and completed workout matching:** Independent session labels are absent. Retain matching and abstain on ambiguous links.
 <!-- LODE_AUTOGEN_END -->

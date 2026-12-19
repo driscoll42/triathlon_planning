@@ -372,3 +372,31 @@
 
 - [x] **`EXP-006` (`physiology`):** **Load-Model Calibration Against Historical Garmin & Lifting Telemetry** — Executed `scripts/exp006_load_calibration.py` across 2,020 `.fit` recordings (`2,014` retained after `6` `<300s` duplicates dropped), `270` nocturnal HRV/RHR/sleep nights (`263` evaluated with $\ge 7\text{d}$ 28d history), and `419` lifting sessions.
   - **Outcome:** Exact Banister decay $\alpha = 1 - e^{-1/\tau}$ (`banister_alpha`) matches 42d/7d step responses to `1.2e-13%` / `2.2e-14%` and eliminates `+36.8%` CTL / `+37.1%` ATL step-response overstatement (`p95` `+26.1%` / `+28.7%` over 2,310 active historical days). Bike easy-session $IF$ median `0.753` (95% CI `[0.744, 0.762]`, `n=33`) matches `BIKE_MID7[1]=0.765` within `+1.65%`; `RUN_MID7[1]=0.820` is unidentifiable against Nov 2026 re-entry `run_cp=200W` without historical CP timestamps. Running ACWR is invariant across $\beta \in \{1.0, 1.5, 2.0, 3.0\}$ (`56.4%–56.6% > 1.25`), so $\beta=3.0$ is retained as a sensitivity-bounded Tier-0 prior. `TASK-025` readiness $\alpha_d$ with separate 28d RHR SD, `(0.08, 0.05, 0.04)`, and `[0.60, 1.00]` places `14.45%` of nights `< 0.85` (within the `10–15%` target) and `6.46% < 0.75`. Added `tests/test_exp006_calibration.py` (3 tests).
+
+## Phase 5 — Local coach · 2026-12-19
+
+PRD-004. [Usage](../COACH.md). Original acceptance criteria follow. TASK-068 closed as an offline prototype with a negative release decision in EXP-012. TASK-070 uses an in-memory provider and tests the payload contract independently of the unmerged calendar branch. No live or device verification.
+
+### [x] TASK-064 — Audit replay inputs
+
+Inventory FIT, wellness, lifting, planned revisions, actuals and subjective labels by sport and date. Emit a private versioned manifest with source hashes, units, observed and available times, timezone, missing days, duplicate counts and experiment eligibility. Separate reconstructed history from genuine as-of evidence. Build the offline replay driver in stages as each experiment comes due. Prove that adding a late upload cannot change a prior snapshot. Report unavailable labels explicitly.
+
+### [x] TASK-065 — Reconcile plan and actuals
+
+After 064, join immutable planned session IDs and revisions to ActualsStore. Prefer explicit links, then unique sport and time matches. Flag ambiguous pairs for review. Distinguish completed, shortened, confirmed missed, unplanned, rest and unknown. Test replayed imports, double sessions, brick legs, indoor duplicates, DST travel and corrected uploads. Replaying twice must leave identical counts and carry-in. Run EXP-011 before changing any state seed.
+
+### [x] TASK-066 — Capture check-ins and outcomes
+
+After 064, collect optional dated stress, sleep context, illness, pain site, severity and stiffness change before training. Link post-session effort, completion reason and overrides to 065 IDs. Preserve missing values and correction history. Test skipped forms, edits, export and deletion. A reported pain or illness concern suspends automated suggestions for review. No inferred diagnosis or learned override of hard rules.
+
+### [x] TASK-067 — Explain Today and Week
+
+After 065, consume 066 when available. Render the PRD contract with existing readiness and PRD-003 diagnostics. Monday review compares 7/30/84 days by sport, zone minutes, load, readiness interventions, safety margins and upcoming anchors. Show coverage and suppress unsupported trends. Test fresh, stale, partial and absent inputs with golden JSON and matching CLI text. A missing check-in cannot be displayed as zero pain.
+
+### [x] TASK-068 — Preview protected repairs
+
+After 067, prototype offline for EXP-012. Apply busy-day caps and facility closures through the existing remaining-week solve. Freeze completed sessions including today, protected rest, anchors, taper and race weeks. Validate cross-week carry and independently check every candidate. Show no proposal on unresolved history, stale revision, timeout without verified incumbent or unsafe result. Release previews only for passing arms.
+
+### [x] TASK-070 — Verify calendar handoff
+
+After 068 and governance controls in 069, inspect the merged TrainingPeaks adapter before extending it. Stage approved diffs against a fake provider. Compare step order, duration, units, targets, pool length, local dates and remote IDs after readback. Test duplicate retry, partial failure, concurrent remote edit, expired approval and pause. Require zero duplicates or silent mismatches. Mark device delivery unverified without independent evidence. No live sync in this task.
