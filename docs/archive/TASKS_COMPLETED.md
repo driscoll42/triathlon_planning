@@ -1,5 +1,13 @@
 # Completed Engineering Tasks (`docs/archive/TASKS_COMPLETED.md`)
 
+## Training progress · [PR #52](https://github.com/driscoll42/triathlon_planning/pull/52)
+
+### [x] TASK-085 — Review training progress (PRD-007)
+
+The local coach compares completed weeks and finds consistent training blocks.
+Charts explain volume, frequency, training stress, zone coverage and repeated efforts.
+All 571 tests passed including slow season checks. See [Reading Progress](../COACH_WEB.md#reading-progress).
+
 ## Phase 0: Stabilize & Make Repository Trustworthy — completed 2026-11-15 (branch `phase0-stabilize`)
 
 - [x] **`TASK-005` (`general`):** **Commit Baseline Tree & Verify `.gitignore`** — Stage and commit restructured repo layout; verify `config/*.env`, `data/garmin/`, `data/lifting/`, and `references/` remain gitignored.
