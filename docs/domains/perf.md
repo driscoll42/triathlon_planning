@@ -33,6 +33,8 @@ Keeping the active post-combo candidate pool $W \le 120$ bounds binary assignmen
 
 Run `python scripts/study_sprint_load.py` for the [EXP-021](../experiments/EXP-021.md) paired workload. Inspect the per-week status, MIP gap and TSS ratio in the private output. The gap measures the solver objective bound, not percentage error in the TSS target. A feasible time-limited result can miss a soft target. The regression test reports both quantities and retains the original band.
 
+[EXP-022](../experiments/EXP-022.md) compares the original two-second limit against two fixed node budgets. Run `python scripts/study_sprint_budget.py` to write per-phase data to ignored `data/coach/exp022.json`. The sprint structural-floor test uses 128 nodes per phase, fails on a 30-second watchdog and checks the whole season independently. Production wall-clock limits are unchanged.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -46,6 +48,7 @@ Run `python scripts/study_sprint_load.py` for the [EXP-021](../experiments/EXP-0
 - **`EXP-003` [`ACTIVE` | `TIER_1_ISOLATED`] — Solver Correctness, Sparse Build and Dominance Pruning Scaling Benchmark:** Single deterministic s_i/Balas-lifted WeekModel achieves 100% optimality across N=40..500 (p95 <= 1.97s for N<=160), beats 15x2 race by 2.35-3.70x wall and 7.0-11.7x CPU-s (superseding EXP-001), and delivers monotone Top-5 plans at gap=0.
 - **`EXP-007` [`ACTIVE` | `TIER_1_ISOLATED`] — Multi-Distance Season Validation on CURRENT_ATHLETE and an Unconstrained Reference Profile:** 8 seasons (4 distances x 2 profiles): 0 fallback weeks, 0 independent Tier-0 violations; time-budget infeasibility is named, volume-target defects are queued.
 - **`EXP-021` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Sprint solve concurrency:** Week six missed in 3/5 solo and 5/5 loaded runs. Separating workloads alone cannot guarantee target tracking.
+- **`EXP-022` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Sprint search budgets:** Use 128 nodes in the sprint regression only. Five identical passing schedules versus five misses at two seconds.
 
 > **Superseded (`perf`):** `ADR-006`, `EXP-001` (`python scripts/lodectx.py trace <ID>`).
 <!-- LODE_AUTOGEN_END -->

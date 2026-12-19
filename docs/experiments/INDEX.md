@@ -25,3 +25,4 @@
 | `EXP-019` | `integrations` | Planned and completed workout matching | **`ACTIVE`** | `QUEUED_SPEC` | Independent session labels are absent. Retain matching and abstain on ambiguous links. |
 | `EXP-020` | `mpc` | Submaximal retest signals | **`ACTIVE`** | `QUEUED_SPEC` | Require verified CP tests before prompting from submaximal efforts. |
 | `EXP-021` | `perf` | Sprint solve concurrency | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Week six missed in 3/5 solo and 5/5 loaded runs. Separating workloads alone cannot guarantee target tracking. |
+| `EXP-022` | `perf` | Sprint search budgets | **`NEEDS_RETEST`** | `TIER_2_CONTAMINATED` | Use 128 nodes in the sprint regression only. Five identical passing schedules versus five misses at two seconds. |
