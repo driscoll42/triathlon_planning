@@ -14,7 +14,7 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
 ## Next — Manual plan export
 
-- [~] TASK-087 Schedule a plan week on the TrainingPeaks calendar (dry run default, live writes gated, ADR-039). PR: PENDING
+- [~] TASK-087 Schedule a plan week on the TrainingPeaks calendar (dry run default, live writes gated, ADR-039). PR: [#54](https://github.com/driscoll42/triathlon_planning/pull/54)
 
 ## Blocked
 
