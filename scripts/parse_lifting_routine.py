@@ -364,9 +364,8 @@ def compute_summary_analytics(sessions):
     for target in ["Squat", "Flat Bench", "Deadlift", "Overhead Press"]:
         match = None
         for name, pr in all_time_prs.items():
-            if target.lower() in name.lower():
-                if match is None or pr["best_e1rm_lbs"] > match["best_e1rm_lbs"]:
-                    match = pr
+            if target.lower() in name.lower() and (match is None or pr["best_e1rm_lbs"] > match["best_e1rm_lbs"]):
+                match = pr
         if match:
             big_4[target] = match
 

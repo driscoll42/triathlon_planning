@@ -618,7 +618,7 @@ class AthleteProfile:
 # -----------------------------------------------------------------------------
 # YAML PERSISTENCE (TASK-010): config/athlete_profile.yaml is the athlete's source of truth
 # -----------------------------------------------------------------------------
-from triplan.paths import CONFIG_DIR as _CONFIG_DIR
+from triplan.paths import CONFIG_DIR as _CONFIG_DIR  # noqa: E402  (section-local import, kept beside its use)
 
 PROFILE_PATH = str(_CONFIG_DIR / "athlete_profile.yaml")
 

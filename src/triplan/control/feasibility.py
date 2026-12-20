@@ -341,7 +341,7 @@ def single_run_message(summary: pd.DataFrame) -> List[str]:
 
 
 def _week_ranges(weeks: Sequence[int]) -> str:
-    ws = sorted(set(int(w) for w in weeks))
+    ws = sorted({int(w) for w in weeks})
     if not ws:
         return ""
     out, start, prev = [], ws[0], ws[0]

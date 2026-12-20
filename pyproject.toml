@@ -56,7 +56,7 @@ markers = [
 [tool.ruff]
 target-version = "py312"
 line-length = 120
-extend-exclude = ["data", "references"]
+extend-exclude = ["data", "references", ".agents", ".claude"]  # .agents: harness-injected globals (phase, agent, ...)
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PIE", "RUF100"]
@@ -67,6 +67,18 @@ ignore = [
     "C408",    # dict(...)/list() calls: house style for keyword-built rows
     "SIM108",  # ternary rewrites hurt readability of long solver expressions
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# lambdas passed to call_with_retry / pattern.sub run immediately inside the loop that defines their captured variables
+"scripts/sync_garmin_data.py" = ["B023", "UP047"]
+"scripts/lodectx.py" = ["B023"]
+"src/triplan/cli.py" = ["B023"]
+"src/triplan/control/coach_research.py" = ["B023"]
+"tests/test_stress_scenarios.py" = ["B023"]
+# compact one-line if/return style in the unit-conversion helpers
+"src/triplan/library/util.py" = ["E701"]
+# class Sport(str, Enum): switching to StrEnum changes str()/format() output; deliberate (TASK-100 to revisit)
+"src/triplan/library/schema.py" = ["UP042"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["triplan"]

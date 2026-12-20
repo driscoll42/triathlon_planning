@@ -292,7 +292,6 @@ def season_metrics(records: Sequence[WeekRecord]) -> Dict[str, Any]:
     pigeon = single = 0
     longest_by_week: List[float] = []
     low_all, hi_all = [], []
-    prev: Optional[WeekRecord] = None
     for r in ok:
         for key, attr in (("tss", "aerobic_tss"), ("ans", "ans_cost"), ("strain", "mechanical_strain")):
             loads = [_sum(_day(r, d), attr) for d in range(7)]
@@ -312,7 +311,6 @@ def season_metrics(records: Sequence[WeekRecord]) -> Dict[str, Any]:
         if tot > 0:
             low_all.append(sum(x[0] + x[1] for x in z) / tot)
             hi_all.append(sum(x[3] + x[4] + x[5] + x[6] for x in z) / tot)
-        prev = r
     return {
         "weeks": len(records), "solved": len(ok), "fallback": len(records) - len(ok),
         "relaxations": int(sum(len(r.relaxations) for r in records)),

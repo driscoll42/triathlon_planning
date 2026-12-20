@@ -517,19 +517,19 @@ def main():
     report = run_highs_single_solve(df=wkend_wts_df)
 
     # 3. Day-by-Day Calendar Scheduling with Hard/Easy Rule & Daily Caps
-    schedule_df = run_day_by_day_schedule(df=wkend_wts_df)
+    run_day_by_day_schedule(df=wkend_wts_df)
 
     # 4. 3-Week Step Cycle (Base Load -> Overload -> Recovery)
-    cycle_df = run_3_week_step_cycle(df=wkend_wts_df, weeks_to_race=10, race_distance='olympic')
+    run_3_week_step_cycle(df=wkend_wts_df, weeks_to_race=10, race_distance='olympic')
 
     # 5. Solve report (status / MIP gap / pruning)
     print_comparison(report, candidate_df=wkend_wts_df)
 
     # 6. Production Closed-Loop Triathlon Training Optimizer (Dual-Load & 3-Tier MPC)
-    closed_loop_schedule = run_closed_loop_optimizer_demo(df=wkend_wts_df)
+    run_closed_loop_optimizer_demo(df=wkend_wts_df)
 
     # 7. Closed-Loop Multi-Month Season Generation (16-Week Olympic Periodization)
     season_daily, season_summary = run_closed_loop_season_demo(distance='olympic')
 
     # 8. Dual-Objective Hybrid Athlete Optimizer (Balancing Swim, Bike, Run, & Lifting)
-    hybrid_plans = run_hybrid_athlete_demo()
+    run_hybrid_athlete_demo()

@@ -440,9 +440,13 @@ def analyze_fit_diagnostics(
     )
     planned_comparison: Optional[Dict[str, Any]] = None
     moderate_rut_flag = False
-    if parsed.intensity_factor is not None and parsed.intensity_factor > 0.78:
-        if planned and str(planned.get("intensity_label") or "").upper() == "EASY":
-            moderate_rut_flag = True
+    if (
+        parsed.intensity_factor is not None
+        and parsed.intensity_factor > 0.78
+        and planned
+        and str(planned.get("intensity_label") or "").upper() == "EASY"
+    ):
+        moderate_rut_flag = True
     if planned is not None:
         dur_min = parsed.duration_sec / 60.0
         p_dur = planned.get("duration_min")

@@ -241,7 +241,8 @@ def test_profile_yaml_requires_every_field(tmp_path):
 
     from triplan.physiology.athlete_profile import PROFILE_PATH, load_athlete_profile
 
-    data = yaml.safe_load(open(PROFILE_PATH, encoding="utf-8"))
+    with open(PROFILE_PATH, encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
     del data["bike_cp"]
     data["unexpected"] = 1
     p = tmp_path / "p.yaml"

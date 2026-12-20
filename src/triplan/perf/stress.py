@@ -215,7 +215,7 @@ def _scenario_7() -> dict:
 
 def _scenario_8() -> dict:
     results = {}
-    default_lib = build_default_candidate_library()
+    build_default_candidate_library()
     print_header("SCENARIO 8: LARGE WORKOUT LIBRARY SCALE TEST")
     try:
         triv.set_distance_profile('olympic')
@@ -278,7 +278,7 @@ def _scenario_9() -> dict:
 
 def _scenario_10() -> dict:
     results = {}
-    default_lib = build_default_candidate_library()
+    build_default_candidate_library()
     print_header("SCENARIO 10: CLOSED-LOOP TIER 2 INTENSITY CREEP RECALIBRATION")
     # Simulate an athlete where metabolic load outpaces orthopedic chassis:
     decoupled_state = AthletePhysiologicalState(
@@ -309,7 +309,7 @@ def _scenario_10() -> dict:
 
 def _scenario_11() -> dict:
     results = {}
-    default_lib = build_default_candidate_library()
+    build_default_candidate_library()
     print_header("SCENARIO 11: DUAL-OBJECTIVE HYBRID ATHLETE BALANCED OPTIMIZATION")
     hybrid_lib = build_hybrid_candidate_library()
     hybrid_cfg = {

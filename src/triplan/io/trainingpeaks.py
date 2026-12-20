@@ -8,6 +8,7 @@ the private REST API.
 """
 
 import argparse
+import contextlib
 import json
 import logging
 import math
@@ -271,10 +272,8 @@ def fetch_8020_workouts(
 
             if row_sport == "swim":
                 if raw_duration:
-                    try:
+                    with contextlib.suppress(IndexError, ValueError):
                         total_distance_m = round(float(re.findall(r"[\d\.]+", raw_duration)[0]))
-                    except (IndexError, ValueError):
-                        pass
             elif "mi" in raw_duration.lower():
                 try:
                     miles_val = float(re.findall(r"[\d\.]+", raw_duration)[0])

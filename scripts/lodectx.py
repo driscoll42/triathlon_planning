@@ -345,7 +345,7 @@ def validate_template_document(fm: Dict[str, Any], body: str, strict: bool = Tru
 
     if strict:
         stripped = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
-        placeholders = [p for p in re.findall(r"<[A-Za-z0-9_ |.,-]{3,}>", stripped)]
+        placeholders = list(re.findall(r"<[A-Za-z0-9_ |.,-]{3,}>", stripped))
         if len(placeholders) > 2:
             errors.append(f"Found unreplaced '<...>' placeholders in body (e.g. {placeholders[:3]}). Replace or pass --force.")
     return errors

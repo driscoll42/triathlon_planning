@@ -24,7 +24,7 @@ def prune_candidate_library(workouts: List[CandidateWorkout], target_tss: float 
     for w in workouts:
         by_sport.setdefault(w.sport, []).append(w)
 
-    for s, w_list in by_sport.items():
+    for w_list in by_sport.values():
         must_keep = [w for w in w_list if w.is_anchor or w.has_strides or w.is_heavy_strength]
         remaining = [w for w in w_list if w not in must_keep]
         remaining.sort(key=lambda x: (x.duration, x.aerobic_tss))

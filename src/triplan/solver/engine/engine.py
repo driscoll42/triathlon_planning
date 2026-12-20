@@ -248,7 +248,7 @@ class UnifiedWeekEngine:
     def solve(self, k: int = 1, time_limit: Optional[float] = None) -> List[Dict[str, Any]]:
         """Lexicographic solve and Top-K extraction. Returns ``[]`` when no plan exists; see
         ``last_diagnostics`` for the plain-English reason."""
-        opt, tab = self.opt, self.table
+        opt = self.opt
         diagnostics = self.explain_feasibility()
         self.last_diagnostics = diagnostics
         ctx = self.build_model()

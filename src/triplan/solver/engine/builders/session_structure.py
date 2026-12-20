@@ -75,7 +75,6 @@ def add_hard_days_hard(ctx: BuildContext) -> None:
     hard = _hard_endurance_ids(ctx)
     two = ctx.cfg.two_windows
     caps = ctx.cfg.daily_caps
-    wk_cap = ctx.limits.weekday_single_workout_cap
     tab = ctx.table
     for d in ctx.days:
         if not two[d]:

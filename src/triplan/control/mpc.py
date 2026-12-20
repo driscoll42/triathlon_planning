@@ -596,7 +596,6 @@ class ClosedLoopMPCController:
           to the Build 1 targets (its label matched no substring); it now shares the taper targets.
         """
         phase = Phase.parse(phase_name)
-        dist = race_distance.lower().strip()
 
         if phase is Phase.BASE:
             # Base Phase: Polarized TID, 2 Heavy Strength

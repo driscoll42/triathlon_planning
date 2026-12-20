@@ -183,7 +183,7 @@ def generate_closed_loop_season_schedule(
 
     # Initialize Controller and Physiological State (seeded from the profile incl. run CTL, TASK-018)
     athlete_state = profile.to_athlete_state() if profile else AthletePhysiologicalState()
-    mpc = ClosedLoopMPCController(athlete_state)
+    ClosedLoopMPCController(athlete_state)
     # Week-to-week hand-off (TASK-018, ADR-019): boundary day loads, EWMA ACWR / CTL state, ADR-011 test weeks.
     carry = initial_carry_in(athlete_state, profile, lib)
 

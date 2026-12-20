@@ -274,7 +274,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     }
     (OUT_DIR / "exp002_results.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    print("\n--- Cond 5 (Monte Carlo, n=%d) ---" % len(mc))
+    print(f"\n--- Cond 5 (Monte Carlo, n={len(mc)}) ---")
     print(json.dumps(mc_summary, indent=2))
     print(f"\nSaved EXP-002 artifacts to {OUT_DIR} in {payload['total_wall_s']:.1f}s")
     return 0
