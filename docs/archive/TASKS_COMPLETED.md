@@ -456,3 +456,9 @@ On 63fb3be the time-limited sprint test in tests/test_season_periodization.py re
 ### [x] TASK-083 — Optional local coaching prose evaluation
 
 Before integration, compare the existing rule-based coach with the installed local model using the same synthetic workout facts. Include a hold, missing evidence, an ambiguous match, a corrected outcome and a double. Blind preference scoring and record latency, memory use, invented claims and any altered prescription. Require faithful doses, abstention on missing evidence and zero hold violations. Keep plan selection, safety controls and writes outside the model.
+
+## Manual plan export · [PR #54](https://github.com/driscoll42/triathlon_planning/pull/54) · 2026-12-20
+
+### [x] TASK-087 — Schedule a plan week on the TrainingPeaks calendar
+
+`scripts/sync_plan_to_tp.py` schedules one week of a daily plan CSV onto the TrainingPeaks calendar. Dry run is the default; live writes need `--push` plus `TRIPLAN_TP_LIVE_WRITES=1` ([ADR-039](../lode/ADR-039-trainingpeaks-calendar-live-writes-require-explicit-opt-in.md)). Idempotent by day and title, never overwrites completed workouts, aborts on 401, and retries reads and writes with jitter and 429 backoff. Separate from the TASK-078 rescue handoff. Athlete ID lookup, date format and workout type IDs remain unverified against the live service.
