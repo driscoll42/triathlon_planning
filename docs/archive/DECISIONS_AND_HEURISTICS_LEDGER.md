@@ -1179,9 +1179,9 @@ Even after `ADR-031` (`TASK-061`) preserved `max_weekly_run_mech_strain = 250.0`
 - **Negative / Operational Cost:** the walk-aware strain exists only in `build.py` (`RUN_WALK_SPECS` is keyed by code), so a new run/walk row must be added there, not by editing the CSV; `data/workout_library.csv` is gitignored, so the migration must be re-run on a fresh checkout. The walk dose is a prior (x2 safety factor) and the 3:1 / 4:1 rungs (35 min) have no dedicated row.
 - **When to Revisit:** after `EXP-006` (fit the walk dose against actuals and drop the safety factor), if a ladder rung needs a row at 3:1 / 4:1, or if `acwr_eps_floor` is re-derived (`ADR-036`).
 
-### `ADR-038` — Default test suite scales solver wall-clock budgets and skips absent local data [`ACTIVE` | `perf`]
+### `ADR-038` — Test-suite time-limit scale and absent-data skips [`ACTIVE` | `perf`]
 
-# `ADR-038`: Default test suite scales solver wall-clock budgets and skips absent local data
+# `ADR-038`: Test-suite time-limit scale and absent-data skips
 
 ## 1. Context & Problem
 `TASK-086`. On master `python -m pytest -q -x` gave 2 failed, 2 errors, 459 passed with ~29,000 warnings. The failures passed serially. HiGHS `time_limit` is wall-clock, and the suite ran 32 xdist workers (`-n auto`) plus an 11-process stress pool on a 32-core host shared with other work. Measured idle solve times sat on the limit: the carry-in exactness reference took 8.2 s of 10 s, the single-run diagnosis re-solves 1.2 s of 1.5 s (one idle run already returned `TIME_LIMIT_FEASIBLE`). Under load the same model returned a different incumbent or none, so assertions on *which* plan or *which row binds* flipped. Nothing about the model or a guardrail was wrong. Separately, `data/` and `references/` are gitignored, so a clean checkout (CI) fails ~200 tests with `FileNotFoundError` on `data/workout_library.csv`.

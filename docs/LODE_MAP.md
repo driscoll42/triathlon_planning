@@ -61,7 +61,7 @@
 - **`ADR-035`** (`safety`): Run-strain ODI: EWMA_35 / EWMA_120 of daily run strain, in-model Tier-0 ceiling, wrong-sign throttle removed
 - **`ADR-036`** (`mpc`): Interval-parsed durability, TTE progression and variety goals, Phase enum, walk-jog re-entry block
 - **`ADR-037`** (`workouts`): Run/Walk Library Rows: Impact-Model Strain, Conservative Duration/TSS, Ladder-Gated Candidates
-- **`ADR-038`** (`perf`): Default test suite scales solver wall-clock budgets and skips absent local data
+- **`ADR-038`** (`perf`): Test-suite time-limit scale and absent-data skips
 - **`ADR-039`** (`integrations`): TrainingPeaks calendar live writes require explicit opt-in
 
 ## 4. Operational Heuristics Index by Domain (`HEUR`)

@@ -2,16 +2,16 @@
 id: ADR-038
 type: adr
 domain: perf
-title: "Default test suite scales solver wall-clock budgets and skips absent local data"
+title: "Test-suite time-limit scale and absent-data skips"
 status: ACTIVE # PROPOSED | ACTIVE | SUPERSEDED | DEPRECATED
 created_at: 2026-12-20
 supersedes: []        # e.g., ["ADR-001", "EXP-002"] -> Automatically marks those nodes SUPERSEDED in SQLite!
 validated_by: []      # e.g., ["EXP-005"]
 affects_services: ["solver", "tests", "ci"]  # e.g., ["core", "db"]
-one_liner: "Default pytest scales HiGHS time limits x2 (TRI_TIME_LIMIT_SCALE), caps xdist at 12 workers, skips absent data/; exactness tests use OPTIMAL-sized budgets."
+one_liner: "Default pytest scales HiGHS time limits x2, caps xdist workers, sizes exactness budgets to OPTIMAL, skips absent data/."
 ---
 
-# `ADR-038`: Default test suite scales solver wall-clock budgets and skips absent local data
+# `ADR-038`: Test-suite time-limit scale and absent-data skips
 
 ## 1. Context & Problem
 `TASK-086`. On master `python -m pytest -q -x` gave 2 failed, 2 errors, 459 passed with ~29,000 warnings. The failures passed serially. HiGHS `time_limit` is wall-clock, and the suite ran 32 xdist workers (`-n auto`) plus an 11-process stress pool on a 32-core host shared with other work. Measured idle solve times sat on the limit: the carry-in exactness reference took 8.2 s of 10 s, the single-run diagnosis re-solves 1.2 s of 1.5 s (one idle run already returned `TIME_LIMIT_FEASIBLE`). Under load the same model returned a different incumbent or none, so assertions on *which* plan or *which row binds* flipped. Nothing about the model or a guardrail was wrong. Separately, `data/` and `references/` are gitignored, so a clean checkout (CI) fails ~200 tests with `FileNotFoundError` on `data/workout_library.csv`.
