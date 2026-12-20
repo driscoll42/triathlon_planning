@@ -12,6 +12,10 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 - [~] TASK-069 Time ten paired terminal trials.
 - [~] TASK-074 Time both feedback forms against CLI.
 
+## Next — Manual plan export
+
+- [~] TASK-087 Schedule a plan week on the TrainingPeaks calendar (dry run default, live writes gated, ADR-039). PR: PENDING
+
 ## Blocked
 
 - [!] TASK-077 EXP-016 failed with 150 fallbacks, limit 139.

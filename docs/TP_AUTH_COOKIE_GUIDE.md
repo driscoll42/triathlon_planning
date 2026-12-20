@@ -35,12 +35,15 @@ Once `TP_AUTH_COOKIE` is updated:
    ```powershell
    python scripts/sync_plan_to_tp.py --week 1 --start-date 2026-11-23 --dry-run
    ```
-2. **Push to TrainingPeaks Calendar:**
+2. **Push to TrainingPeaks Calendar** (live writes are disabled by default; opt in deliberately per run, `ADR-039`):
    ```powershell
+   $env:TRIPLAN_TP_LIVE_WRITES = "1"
    python scripts/sync_plan_to_tp.py --week 1 --start-date 2026-11-23 --push
+   Remove-Item Env:TRIPLAN_TP_LIVE_WRITES
    ```
+   - `--start-date` must be a Monday.
    - Use `--plan training_plans/optimized_olympic_16w_daily.csv` to target a different generated plan (defaults to `training_plans/level0_hybrid_20w_daily.csv`).
-   - Duplicate `(workoutDay, title)` entries are skipped automatically unless `--force` is passed.
+   - Duplicate `(workoutDay, title)` entries are skipped automatically unless `--force` is passed (which updates planned entries in place; completed workouts are never overwritten).
 
 ### Garmin Watch Sync
 If your TrainingPeaks account is linked to Garmin Connect (Calendar Sync enabled in TrainingPeaks **Settings → Apps & Devices**), scheduled Run/Bike/Swim workouts on your TrainingPeaks calendar will automatically sync to Garmin Connect and your watch.

@@ -11,6 +11,7 @@ import argparse
 import json
 import logging
 import os
+import math
 import random
 import re
 import sys
@@ -914,6 +915,24 @@ def _try_parse_calendar_structure(
     return struct
 
 
+def _clean_cell(value: Any) -> str:
+    """Return a stripped string for a CSV cell, mapping None/NaN to ''."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return ""
+    return str(value).strip()
+
+
+def _finite_or_none(value: Any) -> Optional[float]:
+    """Parse a numeric CSV cell; None for blank/NaN/non-finite so JSON stays valid."""
+    if value is None or value == "":
+        return None
+    try:
+        out = float(value)
+    except (TypeError, ValueError):
+        return None
+    return out if math.isfinite(out) else None
+
+
 def build_tp_calendar_workout_payload(
     workout_row: Dict[str, Any],
     athlete_id: int,
@@ -931,12 +950,13 @@ def build_tp_calendar_workout_payload(
     if not sport or sport == "rest" or sport == "-":
         return None
 
-    code = str(workout_row.get("Code") or workout_row.get("code") or sport_raw).strip()
-    description = str(workout_row.get("Description") or workout_row.get("description") or "").strip()
+    code = _clean_cell(workout_row.get("Code") or workout_row.get("code")) or sport_raw
+    description = _clean_cell(workout_row.get("Description") or workout_row.get("description"))
     dur_raw = workout_row.get("Duration_min", workout_row.get("Duration", workout_row.get("duration", 0.0)))
     tss_raw = workout_row.get("TSS", workout_row.get("tss", 0.0))
-    duration_min = float(dur_raw) if dur_raw not in (None, "", "nan") else 0.0
-    tss_planned = round(float(tss_raw), 1) if tss_raw not in (None, "", "nan") else None
+    duration_min = _finite_or_none(dur_raw) or 0.0
+    tss_val = _finite_or_none(tss_raw)
+    tss_planned = round(tss_val, 1) if tss_val is not None else None
 
     total_time_hours = round(duration_min / 60.0, 4) if duration_min > 0 else None
     if_planned: Optional[float] = None
@@ -970,6 +990,8 @@ def load_plan_week_workouts(
     assign ``workoutDay`` (``YYYY-MM-DD``) relative to ``start_date`` (Monday).
     """
     anchor = date.fromisoformat(start_date)
+    if anchor.weekday() != 0:
+        raise ValueError(f"start_date {start_date} is a {anchor.strftime('%A')}; it must be a Monday")
     df = pd.read_csv(plan_csv)
     week_df = df[df["Week"] == int(week)]
     if week_df.empty:
@@ -993,6 +1015,26 @@ def load_plan_week_workouts(
 # ============================================================================
 # 3. API Ingestion Client (TrainingPeaksClient)
 # ============================================================================
+
+LIVE_WRITES_ENV = "TRIPLAN_TP_LIVE_WRITES"
+
+
+class LiveWritesDisabledError(RuntimeError):
+    """Raised when a live TrainingPeaks calendar write is attempted without explicit opt-in."""
+
+
+def live_calendar_writes_enabled() -> bool:
+    """True only when ``TRIPLAN_TP_LIVE_WRITES=1`` (TASK-078 keeps live writes off by default)."""
+    return os.getenv(LIVE_WRITES_ENV, "").strip() == "1"
+
+
+def require_live_calendar_writes() -> None:
+    if not live_calendar_writes_enabled():
+        raise LiveWritesDisabledError(
+            f"Live TrainingPeaks calendar writes are disabled. Set {LIVE_WRITES_ENV}=1 in the environment "
+            "(deliberately, per run) and pass --push to enable them. Dry run is the default."
+        )
+
 
 class TrainingPeaksClient:
     """Client for TrainingPeaks private REST API with rate limiting and exponential backoff."""
@@ -1128,26 +1170,47 @@ class TrainingPeaksClient:
 
         return False, f"Failed after {max_retries} attempts."
 
+    def _get_json_with_retry(self, url: str, what: str, max_retries: int = 5) -> Tuple[bool, Any]:
+        """GET ``url`` with jitter and exponential backoff on 429/5xx. Returns (ok, parsed_json)."""
+        backoff_sec = 1.0
+        for attempt in range(1, max_retries + 1):
+            self._rate_limit()
+            try:
+                resp = self.session.get(url, timeout=30)
+            except requests.RequestException as e:
+                logger.warning("Network error fetching %s (attempt %d/%d): %s", what, attempt, max_retries, e)
+                resp = None
+            if resp is not None:
+                if resp.status_code == 200:
+                    try:
+                        return True, resp.json()
+                    except ValueError:
+                        logger.warning("Non-JSON response fetching %s", what)
+                        return False, None
+                if resp.status_code == 401:
+                    logger.error("Authentication failed (HTTP 401 Unauthorized). Your TP_AUTH_COOKIE has expired.")
+                    return False, None
+                if resp.status_code not in (429, 500, 502, 503, 504):
+                    logger.warning("Failed to fetch %s (status %d): %s", what, resp.status_code, resp.text[:200])
+                    return False, None
+                logger.warning(
+                    "HTTP %d fetching %s (attempt %d/%d). Backing off %.1fs...",
+                    resp.status_code, what, attempt, max_retries, backoff_sec,
+                )
+            time.sleep(backoff_sec)
+            backoff_sec *= 2.0
+        return False, None
+
     def get_athlete_id(self) -> Tuple[bool, Optional[int]]:
-        """Fetch the authenticated TrainingPeaks athlete/user ID."""
-        self._rate_limit()
-        try:
-            resp = self.session.get(self.USER_INFO_URL, timeout=30)
-            if resp.status_code == 200:
-                data = resp.json()
-                user_obj = data.get("user") if isinstance(data, dict) else None
-                uid = (user_obj or data or {}).get("userId") if isinstance(data, dict) else None
-                if uid is not None:
-                    return True, int(uid)
-                return False, None
-            if resp.status_code == 401:
-                logger.error("Authentication failed (HTTP 401 Unauthorized). Your TP_AUTH_COOKIE has expired.")
-                return False, None
-            logger.warning("Failed to fetch user info (status %d): %s", resp.status_code, resp.text[:200])
+        """Fetch the authenticated TrainingPeaks athlete/user ID (read-only)."""
+        ok, data = self._get_json_with_retry(self.USER_INFO_URL, "user info")
+        if not ok or not isinstance(data, dict):
             return False, None
-        except Exception as e:
-            logger.warning("Error fetching user info: %s", e)
+        user_obj = data.get("user") if isinstance(data.get("user"), dict) else data
+        uid = user_obj.get("userId")
+        if uid is None:
             return False, None
+        return True, int(uid)
 
     def get_calendar_workouts(
         self,
@@ -1155,22 +1218,12 @@ class TrainingPeaksClient:
         start_date: str,
         end_date: str,
     ) -> Tuple[bool, List[Dict[str, Any]]]:
-        """Fetch workouts on the athlete's TrainingPeaks calendar between ``start_date`` and ``end_date``."""
-        self._rate_limit()
+        """Fetch workouts on the athlete's TrainingPeaks calendar between ``start_date`` and ``end_date`` (read-only)."""
         url = f"{self.CALENDAR_BASE_URL}/athletes/{int(athlete_id)}/workouts/{start_date}/{end_date}"
-        try:
-            resp = self.session.get(url, timeout=30)
-            if resp.status_code == 200:
-                data = resp.json()
-                return True, data if isinstance(data, list) else []
-            if resp.status_code == 401:
-                logger.error("Authentication failed (HTTP 401 Unauthorized). Your TP_AUTH_COOKIE has expired.")
-                return False, []
-            logger.warning("Failed to fetch calendar workouts (status %d): %s", resp.status_code, resp.text[:200])
+        ok, data = self._get_json_with_retry(url, "calendar workouts")
+        if not ok:
             return False, []
-        except Exception as e:
-            logger.warning("Error fetching calendar workouts: %s", e)
-            return False, []
+        return True, data if isinstance(data, list) else []
 
     def schedule_workout(
         self,
@@ -1202,6 +1255,7 @@ class TrainingPeaksClient:
         max_retries: int = 5,
     ) -> Tuple[bool, str]:
         """Execute a calendar POST or PUT with rate limiting and exponential backoff."""
+        require_live_calendar_writes()
         backoff_sec = 1.0
         title = payload.get("title") or payload.get("workoutDay") or "workout"
 
@@ -1210,7 +1264,11 @@ class TrainingPeaksClient:
             try:
                 resp = self.session.request(method, url, json=payload, timeout=30)
                 if resp.status_code in (200, 201, 204):
-                    wkt_id = (resp.json() if resp.content else {}).get("workoutId", payload.get("workoutId", "N/A"))
+                    try:
+                        body = resp.json() if resp.content else {}
+                    except ValueError:
+                        body = {}
+                    wkt_id = (body if isinstance(body, dict) else {}).get("workoutId", payload.get("workoutId", "N/A"))
                     action = "Updated" if method == "PUT" else "Scheduled"
                     return True, f"{action} (workoutId: {wkt_id})"
                 if resp.status_code in (429, 500, 502, 503, 504):
@@ -1245,6 +1303,12 @@ def sync_plan_week_to_calendar(
     """
     Load a week of workouts from ``plan_csv`` and schedule them onto TrainingPeaks
     starting on ``start_date`` (Monday, ``YYYY-MM-DD``).
+
+    Dry run (default) makes no network calls. A live run requires
+    ``TRIPLAN_TP_LIVE_WRITES=1`` (checked before any request, including reads).
+    Idempotency key is ``(workoutDay, title)``: existing entries are skipped unless
+    ``force`` is set, in which case planned (not completed) entries are updated in place.
+    A 401 aborts the run; remaining workouts are reported as ``NOT_ATTEMPTED``.
     """
     rows = load_plan_week_workouts(plan_csv, week=week, start_date=start_date)
     if dry_run:
@@ -1254,6 +1318,8 @@ def sync_plan_week_to_calendar(
             if (p := build_tp_calendar_workout_payload(r, athlete_id=aid, workout_day=r["workout_day"])) is not None
         ]
         return {"dry_run": True, "payloads": payloads, "scheduled": 0, "skipped": 0, "failed": 0}
+
+    require_live_calendar_writes()
 
     if athlete_id is None:
         ok, athlete_id = client.get_athlete_id()
@@ -1270,17 +1336,32 @@ def sync_plan_week_to_calendar(
         for w in existing
     }
 
-    scheduled, skipped, failed = 0, 0, 0
+    scheduled, skipped, failed, not_attempted = 0, 0, 0, 0
     results: List[Dict[str, Any]] = []
+    seen_keys: set = set()
+    aborted = False
     for r in rows:
         payload = build_tp_calendar_workout_payload(r, athlete_id=athlete_id, workout_day=r["workout_day"])
         if payload is None:
             continue
         key = (payload["workoutDay"][:10], payload["title"].strip())
+        if aborted:
+            not_attempted += 1
+            results.append({"day": key[0], "title": key[1], "status": "NOT_ATTEMPTED"})
+            continue
+        if key in seen_keys:
+            skipped += 1
+            results.append({"day": key[0], "title": key[1], "status": "SKIPPED", "detail": "duplicate (day,title) in plan"})
+            continue
+        seen_keys.add(key)
         existing_wkt = existing_by_key.get(key)
         if existing_wkt is not None and not force:
             skipped += 1
-            results.append({"day": key[0], "title": key[1], "status": "SKIPPED"})
+            results.append({"day": key[0], "title": key[1], "status": "SKIPPED", "detail": "already on calendar"})
+            continue
+        if existing_wkt is not None and existing_wkt.get("completed"):
+            skipped += 1
+            results.append({"day": key[0], "title": key[1], "status": "SKIPPED", "detail": "completed; never overwritten"})
             continue
         if existing_wkt is not None and existing_wkt.get("workoutId") is not None:
             ok_write, msg = client.update_calendar_workout(athlete_id, int(existing_wkt["workoutId"]), payload)
@@ -1292,6 +1373,8 @@ def sync_plan_week_to_calendar(
         else:
             failed += 1
             results.append({"day": key[0], "title": key[1], "status": "FAIL", "detail": msg})
+            if msg.startswith("HTTP 401"):
+                aborted = True
 
     return {
         "dry_run": False,
@@ -1299,6 +1382,8 @@ def sync_plan_week_to_calendar(
         "scheduled": scheduled,
         "skipped": skipped,
         "failed": failed,
+        "not_attempted": not_attempted,
+        "aborted_auth": aborted,
         "results": results,
     }
 
