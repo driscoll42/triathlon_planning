@@ -12,9 +12,12 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 - [~] TASK-069 Time ten paired terminal trials.
 - [~] TASK-074 Time both feedback forms against CLI.
 
-## Next — Manual plan export
+## Docs
 
-- [~] TASK-087 Schedule a plan week on the TrainingPeaks calendar (dry run default, live writes gated, ADR-039). PR: [#54](https://github.com/driscoll42/triathlon_planning/pull/54)
+- [~] TASK-088 Audit docs against code ([PR](https://github.com/driscoll42/triathlon_planning/pull/55)).
+- [ ] TASK-091 Add or drop the Phase-B MIP start (ADR-029).
+- [ ] TASK-092 Enforce barbell share and 10 sets in season solves (INVARIANTS §2).
+- [ ] TASK-093 Reconcile recovery-week drop, 30% vs 15-25% (ADR-005).
 
 ## Blocked
 

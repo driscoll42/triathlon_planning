@@ -5,9 +5,9 @@ You are operating as a **Principal Systems Architect, Computational Biomechanist
 ## 1. Mandatory Context Initialization (Progressive Disclosure — Read First)
 Before executing changes or diagnosing bugs, ground yourself in the **Progressive Disclosure Core (< 7,500 tokens total)**:
 1. **`docs/STATE_SUMMARY.md`**: Master architecture, tech stack, data pipeline, solver topology, and module boundaries.
-2. **`docs/LODE_MAP.md`**: Domain routing directory, PRDs (`PRD-001`..`002`), and active ADR (`ADR-001`..`020`) & Heuristic (`HEUR-001`..`007`) index.
+2. **`docs/LODE_MAP.md`**: Domain routing directory, PRDs (`PRD-001`..`007`), and active ADR (`ADR-001`..`037`; `026`/`027` unassigned) & Heuristic (`HEUR-001`..`008`) index.
 3. **`docs/INVARIANTS.md`**: Non-negotiable platform, physiological, orthopedic, and mathematical constraints.
-4. **`docs/TASKS.md`**: Active engineering queue (`[ ]`, `[~]`, `[!]`) and queued DoE experiments (`EXP-001`..).
+4. **`docs/TASKS.md`**: Active engineering queue (`[ ]`, `[~]`, `[!]`) and queued DoE experiments (`EXP-001`..`024`).
 5. **`SPEC.md`**: Telemetry specification, 80/20 7-zone power math, two-point linear CP protocol, and hardware ingestion rules.
 6. **On-Demand Domain Briefing (SQLite Lineage Engine):** Before modifying any domain (`optimizer`, `mpc`, `physiology`, `workouts`, `integrations`, `safety`, `perf`, `general`), run:
    ```bash
@@ -67,10 +67,10 @@ Always follow the SQLite Lineage Engine protocol (`scripts/lodectx.py`):
 
 ## 5. Domain Trigger Routing & Architecture Protocol
 Before modifying subsystems, ground yourself via `docs/LODE_MAP.md` and run `python scripts/lodectx.py brief <domain>`:
-- **`optimizer` (`docs/domains/optimizer.md`):** `src/triplan/solver/engine/` (unified `WeekModel` engine + builders, `ADR-017`), facades `src/triplan/solver/` (`scheduler.py`, `hybrid.py`, `highs_optimization.py` DataFrame adapter, `pruning.py`), `src/triplan/model/` (`candidates.py`, `classes.py`). HiGHS MILP, candidate pruning, selection Top-K cuts, symmetry breaking, equipment partitioning, biomechanical matrix.
+- **`optimizer` (`docs/domains/optimizer.md`):** `src/triplan/solver/engine/` (unified `WeekModel` engine + builders, `ADR-017`), facades `src/triplan/solver/` (`scheduler.py`, `hybrid.py`, `highs_optimization.py` DataFrame adapter, `pruning.py`), `src/triplan/model/` (`candidates.py`, `classes.py`). HiGHS MILP, candidate pruning, selection Top-K cuts, symmetry breaking, equipment partitioning, biomechanical matrix. Formal spec with `file:function` per constraint: `docs/domains/optimizer_math.md`.
 - **`mpc` (`docs/domains/mpc.md`):** `src/triplan/control/mpc.py`, `src/triplan/control/season.py`, `src/triplan/control/periodization.py` (3:1 matrix, re-entry, test lockouts, deload relief), `src/triplan/control/carry.py` (cross-week carry-in, `ADR-019`). 3-Tier MPC: Tier 1 Garmin readiness $\alpha_d$, Tier 2 e1RM Kalman filtering, Tier 3 3:1 mesocycle wave.
-- **`physiology` (`docs/domains/physiology.md`):** `src/triplan/physiology/athlete_profile.py`, `src/triplan/physiology/state.py`, `SPEC.md`. Dual-load (Aerobic TSS vs Strain), ANS cost (`SPEC.md` 7-zone weights + duration surcharge, `ADR-034`), exact Banister PMC ($lpha = 1 - e^{-1/\tau}$), tissue remodeling ($\tau=35d$ vs $120d$), 80/20 7-zone scale, Two-Point CP.
-- **`workouts` (`docs/domains/workouts.md`):** `src/triplan/library/` (`util.py`, `loader.py`, `build.py`), `data/workout_library.csv`, `data/*.xlsx`, `data/*.csv`. 80/20 workout library, duration/TSS standardization, brick synthesis, 15 strength blueprints.
+- **`physiology` (`docs/domains/physiology.md`):** `src/triplan/physiology/athlete_profile.py`, `src/triplan/physiology/state.py`, `SPEC.md`. Dual-load (Aerobic TSS vs Strain), ANS cost (`SPEC.md` 7-zone weights + duration surcharge, `ADR-034`), exact Banister PMC ($\alpha = 1 - e^{-1/\tau}$), tissue remodeling ($\tau=35d$ vs $120d$), 80/20 7-zone scale, Two-Point CP.
+- **`workouts` (`docs/domains/workouts.md`):** `src/triplan/library/` (`util.py`, `loader.py`, `build.py`), `data/workout_library.csv`, `data/*.xlsx`, `data/*.csv`. 80/20 workout library, duration/TSS standardization, brick synthesis, authored strength rows.
 - **`integrations` (`docs/domains/integrations.md`):** `src/triplan/io/trainingpeaks.py`, `src/triplan/library/clean_file.py`, `scripts/sync_garmin_data.py`. TrainingPeaks REST API sync, FIT parser (Stryd CIQ developer power, Swim active lengths, 300s ride deduplication, Neo 2T slope mode).
 - **`safety` (`docs/domains/safety.md`):** `src/triplan/solver/safety_constraints.py`, `src/triplan/solver/scheduler.py`. Single-run volume ceiling ($\le 32\%$), 24h deadlift-run buffer, axial load caps ($X_{\text{day}} \le 120, X_{\text{wk}} \le 320$), neuromuscular caps, strain caps, ACWR $\le 1.30$, ODI $\le 1.35$.
 - **`perf` (`docs/domains/perf.md`):** `src/triplan/perf/stress.py`, `scripts/benchmark_scaling.py`. Parallel CPU scaling (1–32 cores), solver timeout enforcement, 11 stress scenarios.

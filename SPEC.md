@@ -39,7 +39,7 @@ Do NOT use Stryd 5-Zone or MyProCoach 5-Zone systems (their Zone 2 spans 80%–9
 - **Physiological Sanity Checkpoints:**
   - **Run $LT_1$ (88% CP):** Must pass the Talk Test and keep HR <= 89% LTHR.
   - **Run/Bike $LT_2$ (96%–100% CP):** HR must plateau near LTHR during a 15–20 minute interval.
-- **Single Source of Truth:** Disable `Auto-CP` in Stryd PowerCenter and `Auto-FTP` on Garmin Edge 530/Enduro 3 during training blocks. The exact same manual $CP$ integer must be locked across: (1) Stryd PowerCenter, (2) TrainingPeaks Run/Bike Power Zones, and (3) Optimizer `config.yaml` / `athlete_profile.py`.
+- **Single Source of Truth:** Disable `Auto-CP` in Stryd PowerCenter and `Auto-FTP` on Garmin Edge 530/Enduro 3 during training blocks. The exact same manual $CP$ integer must be locked across: (1) Stryd PowerCenter, (2) TrainingPeaks Run/Bike Power Zones, and (3) `config/athlete_profile.yaml`.
 
 ---
 
