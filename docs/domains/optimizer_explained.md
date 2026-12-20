@@ -1,6 +1,6 @@
 # How the Optimizer Works: ELI5, ELI15 & Visual Guide
 
-> **Companion Document:** This guide explains the weekly schedule optimizer in plain English and visuals, without code references. For the formal equations and exact matrix notation, see [optimizer_math.md](file:///C:/Users/drisc/PycharmProjects/triathlon_planning/docs/domains/optimizer_math.md).
+> **Companion Document:** This guide explains the weekly schedule optimizer in plain English and visuals, without code references. For the formal equations, exact matrix notation and the module (`file:function`) behind every constraint, see [optimizer_math.md](optimizer_math.md); that file is the authority when the two differ. Narrative and module map: [optimizer.md](optimizer.md). Audited against the code in TASK-088.
 
 ---
 
@@ -104,7 +104,7 @@ Every soft goal in Tier 2 is **dimensionless**: deviations are divided by a refe
 | **TTE Progression / Deload** | `30.0` | When carry-in exists: in build weeks, push threshold minutes $\ge 1.05\times$ last non-deload week (shortfall penalized); in recovery weeks, keep $\le 0.60\times$ last week (overshoot penalized). |
 | **Durability Bonus** | `-25.0` | Prefer workouts with higher durability scores (normalized to the best workout in the pool). |
 | **Schedule Friction** | `5.0` | Prefer lower-friction workouts. |
-| **Variety Penalty** | `4.0` | Discourage repeating non-anchor key workouts used in the last 3 weeks (recent weeks cost more: `3/3`, `2/3`, `1/3`). |
+| **Variety Penalty** | `4.0` | Discourage repeating non-anchor key workouts used in the last 3 weeks (recent weeks cost more: `3/3`, `2/3`, `1/3`; a season with less history uses a shorter window). |
 | **Double-Day Aversion** | `0.5` | Gently prefer single-session days when two schedules tie on everything else. |
 
 ### B. Hybrid Athlete Mode Scoreboard (Minimize Penalty)
@@ -140,23 +140,23 @@ Every soft goal in Tier 2 is **dimensionless**: deviations are divided by a refe
    - Heavy Squat vs. High-Torque Bike: **Banned same day.**
    - Heavy Squat vs. Heavy/Long Run: **Banned same day.**
    - Heavy Upper Press vs. CSS Threshold Swim: **Banned same day** (shoulder impingement defense).
-   - **Strength Limits:** Max 1 strength session/day, and never on consecutive days. *(In Mesocycle mode, any heavy strength session also has a $\pm 24\text{h}$ buffer from heavy/long runs.)*
-6. **48-Hour Heavy-Run Spacing:** Heavy runs (threshold/interval runs, runs $\ge 70\text{ min}$, run anchors, or hard/$\ge 70\text{ min}$ brick run legs) can never occur on consecutive days.
+   - **Strength Limits:** Max 1 strength session/day, and never on consecutive days. *(In Mesocycle mode, any heavy strength session also has a $\pm 24\text{h}$ buffer from heavy/long runs and shares no day with one.)*
+6. **48-Hour Heavy-Run Spacing:** Heavy runs (runs flagged heavy/threshold/interval, runs flagged as long runs that are $\ge 70\text{ min}$ or are the run anchor, or brick run legs that are hard, flagged heavy, or $\ge 70\text{ min}$) can never occur on consecutive days.
 7. **Weekly Running Mechanical Strain Cap:** Total running mechanical strain (including combo/brick run legs) $\le 350.0$ (or tighter profile cap).
 8. **Single-Run Volume Ceiling (Preventing Bone Stress):**
    - With **$\ge 4$ runs/week**, no single run (or brick run leg) can exceed **32%** of total weekly running minutes.
-   - With **2 or 3 runs/week**, explicit **60% / 40%** share caps apply *plus* an **absolute minute cap** ($\max(30,\; \text{previous week's longest} + 10)$, capped at $45\text{ min}$ during re-entry) so a week can't sneak in an oversized long run just by running fewer times.
+   - With **2 or 3 runs/week**, explicit **60% / 40%** share caps apply. When the athlete profile enables it (the reference athlete does), an **absolute minute cap** also applies to every week with fewer than 4 runs ($\max(30,\; \text{previous week's longest} + 10)$, and $45\text{ min}$ during re-entry) so a week can't sneak in an oversized long run just by running fewer times.
 
 ### Group C: Canonical 80/20 & Strength Architecture (Tier 0)
 - **80/20 Intensity Partition:** Counting only endurance minutes (plain strength excluded; combo cardio pieces included):
   - $\text{Z1} + \text{Z2} \ge 78\%$ of endurance minutes.
   - $\text{Z3} + \text{ZY} + \text{Z4} + \text{Z5} \le 20\%$ of endurance minutes.
-- **Hybrid Split Coherence & Equipment Partitioning:**
+- **Hybrid Split Coherence & Equipment Partitioning (Hybrid mode only; the Mesocycle mode used for season generation does not apply them):**
   - A single binary switch picks either **Upper/Lower** OR **Full-Body HLM** for the entire week (never a mismatch).
   - At least **60%** of weekly strength sets must be Olympic barbell lifts (keeping $\le 75\text{ lb}$ dumbbells for assistance/hypertrophy).
 
 ### Group D: Cross-Week Memory & Physiological Dynamics (Closed-Loop Season)
-When solving week-by-week in a season, Sunday's state carries into Monday's MILP as exact constants:
+When solving week-by-week in a season, Sunday's state carries into Monday's MILP as exact constants. These rows exist only in season solves; a single isolated week has none of them:
 - **Sunday $\to$ Monday Continuity:** Hard days, heavy/long runs, deadlifts, strength sessions, and Sunday's TSS/ANS/Strain loads all constrain Monday (`48h` caps and `24h` lockouts wrap seamlessly across week boundaries).
 - **In-Model Running ACWR (7-day vs. 28-day Strain EWMA):** Every single day $d \in \{0..6\}$ enforces $\text{Acute}_d / \text{Chronic}_d \le \rho_{\max}$ (**1.20** in re-entry, **1.25** after, **1.15** for Masters), with a tiny startup allowance $\varepsilon$ so a detrained athlete can always fit at least one minimal run, and a **Tier-1** soft floor at **0.80** (automatically waived in deload weeks).
 - **In-Model Run-Strain ODI (35-day vs. 120-day / 210-day Strain EWMA):** Every day enforces $\text{Fast}_d / \text{Slow}_d \le 1.35$ (**1.20** for Masters) on the *same* daily run strain, keeping cardiovascular volume from outrunning tendon/bone adaptation.
@@ -165,7 +165,7 @@ When solving week-by-week in a season, Sunday's state carries into Monday's MILP
 
 ### Group E: Tier-1 Checklist Slacks & Post-Solve Ordering
 - **Tier-1 Minimums (with hard upper bounds):** Anchors, sport minimum frequencies, stride sessions, heavy strength sessions (hard floor of 1 if required $> 0$), rest days (hard floor of 1), key sessions (default 2–3/week), and Hard-Days-Hard stacking (heavy lifts go on hard endurance days when two windows exist).
-- **Week-Reversal Symmetry Breaking:** When an isolated week is completely symmetric Monday$\leftrightarrow$Sunday, one ordering cut removes mirror-image duplicates without losing any optimum.
+- **Week-Reversal Symmetry Breaking:** When an isolated week (no carry-in) is completely symmetric Monday$\leftrightarrow$Sunday, one ordering cut removes mirror-image duplicates without losing any optimum. In practice only Hybrid mode qualifies; the Mesocycle weekend-brick model is never symmetric.
 - **Deterministic AM/PM Ordering:**
   - *Hard endurance + Strength* $\to$ Hard endurance in **AM**, Strength in **PM** ($\ge 6\text{h}$ gap).
   - *Easy endurance + Strength* $\to$ Strength fresh in **AM**, Easy endurance in **PM** ($\ge 6\text{h}$ gap).
@@ -212,7 +212,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     T0["TIER 0: THE ELECTRIC FENCE (Unbreakable)\nTime caps, 48h TSS/Strain/ANS, Deadlift lockout,\n32% single-run cap, 80/20 bounds, ACWR & ODI"]
-    T1["TIER 1: THE CHECKLIST (Phase A Lexicographic)\nBase-8 priority slacks: Strength > Bike > Run > Swim > Strides\nOnly relaxed if Tier 0 makes all boxes impossible"]
+    T1["TIER 1: THE CHECKLIST (Phase A Lexicographic)\nBase-8 priority slacks, cheapest to give up first:\nextra rest, unstacked lifts, fewer key sessions, strides, Swim, Run, Bike, rest floor, heavy lifts, Strength\nOnly relaxed if Tier 0 makes all boxes impossible"]
     T2["TIER 2: THE SCOREBOARD (Phase B Normalized Goals)\nMatch TSS, 80/20 target, Zone splits, Sport splits,\nTTE progression, Durability, Variety, Low Friction"]
     T0 --> T1 --> T2
 ```

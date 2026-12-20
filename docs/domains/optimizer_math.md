@@ -2,6 +2,27 @@
 
 This document provides the complete mathematical formulation of the weekly training optimization model: pre-solve candidate filtering, decision variables, objective functions across all operating profiles, Tier-0 hard constraints, Tier-1 lexicographic slacks, cross-week dynamical constraints, symmetry breaking, and Top-$K$ plan extraction.
 
+> **Audited against code (TASK-088).** Every formula below was checked against `src/triplan/solver/engine/` (the unified `WeekModel` engine, `ADR-017`), `src/triplan/solver/safety_constraints.py`, `src/triplan/solver/pruning.py` and `src/triplan/control/{carry,periodization,season}.py`. Where this text and the code disagree, the code is the truth and this text is a bug. Open ADR/INVARIANTS-vs-code disagreements are tracked as tasks in `docs/TASKS.md` (TASK-091, TASK-092, TASK-093), not resolved here. Plain-English companion: [optimizer_explained.md](optimizer_explained.md). Narrative and module map: [optimizer.md](optimizer.md).
+
+### Implementation map (constraint family to code)
+Paths are relative to `src/triplan/solver/`. `engine/` builders run in the fixed order of `engine/engine.py:UnifiedWeekEngine.build_model`.
+
+| Family | Where |
+| :--- | :--- |
+| Pre-solve pipeline (grey-zone drop, hard reclassification, feasibility filter, 80/20 pruning, combos, dominance) | `engine/engine.py:UnifiedWeekEngine.__init__`; `engine/session_quality.py`; `pruning.py:{filter_feasible_candidates, prune_8020_candidates, prune_dominated_candidates}`; `../library/compound.py:make_lift_easy_combos` |
+| Columns, uniqueness `s_i`, unary gating, day caps, session partition / per-sport cap, fixed days | `engine/builders/calendar.py:{make_allowed, add_variables, add_uniqueness, add_fixed_days, add_duration_caps, add_day_counts, add_session_partition, add_session_links}` |
+| Tier-0 safety: axial/neuro caps, rolling 48h, hard/easy, antagonism, deadlift lockout, 48h run spacing, non-consecutive strength, single-run share, absolute long-run cap | `safety_constraints.py:{add_tier0_safety, _add_run_share_cap, resolve_long_run_cap}` (wired by `engine/builders/orthopedic.py:add_safety`) |
+| Meso-only adjacency rows and weekly run-strain cap | `engine/builders/orthopedic.py:{add_meso_adjacency, add_weekly_run_strain_cap}` |
+| Tier-1 slacks (anchors, frequencies, strides, heavy-strength count, rest days) and lexicographic weights | `safety_constraints.py:{Tier1Registry, add_tier1_targets}` |
+| Key sessions, Hard-Days-Hard, window gating, combo/brick exclusivity, AM/PM order | `engine/builders/session_structure.py` |
+| Canonical 80/20 (hard bounds, soft target, Zone X) | `engine/builders/intensity_structure.py:add_canonical_8020` |
+| Split coherence, movement linking, barbell share | `engine/builders/strength.py` |
+| Tier-2 costs and soft goals (meso / hybrid / legacy, TTE) | `engine/builders/goals.py`; `engine/model.py:WeekModel.declare_soft_goals` |
+| Carry-in boundary rows, running ACWR, run-strain ODI, CTL ramp, run-minutes guard | `engine/builders/load_dynamics.py`; state in `engine/carry_in.py`; constants in `control/carry.py:load_state_for_week`, `physiology/state.py` |
+| Week-reversal symmetry row | `engine/builders/symmetry.py:add_reversal_symmetry` |
+| Two-phase solve and Top-K cuts | `safety_constraints.py:lexicographic_solve`; `engine/engine.py:{solve, _add_cut}` |
+| Outer season policies (progression guard, deload relief, re-entry relief, race floor) | `control/periodization.py`, `control/season.py` |
+
 ---
 
 ## 1. Problem Scope & Operating Profiles
@@ -12,7 +33,7 @@ The optimizer formulates one 7-day training week (Monday through Sunday) as a **
 2. **Tier 1 (Lexicographic Target Slacks):** Named integer relaxation variables ($\sigma$) for minimum structural and frequency targets, minimized strictly before any Tier-2 goal in **Phase A** and locked for **Phase B**.
 3. **Tier 2 (Soft Goals & Costs):** Dimensionless normalized goal deviations and per-workout / daily-structure objective terms, minimized in **Phase B**.
 
-Three operating profiles share this unified formulation:
+Three operating profiles (`EngineOptions` presets in `engine/config.py`: `meso_options`, `hybrid_options`, `legacy_options`) share this unified formulation. They are reached through the facades `solver/scheduler.py:TriathlonMILPScheduler`, `solver/hybrid.py:HybridAthleteMILPOptimizer` and `solver/highs_optimization.py:optimize_weekly_schedule`:
 - **Mesocycle Scheduler (`meso`):** Partition-and-brick daily session model (allowing weekend Bike+Run bricks to share a window alongside a third session), normalized weekly TSS / 5-zone / sport-duration / Bike-Run TSS-split / TTE-progression goals, canonical 80/20 bounds, and selection-based Top-$K$ extraction.
 - **Hybrid Athlete (`hybrid`):** Per-sport daily cap model ($\le 2$ workouts/day, $\le 1$ per sport/day), strength split-architecture coherence, Olympic barbell set share, movement-pattern set targets, asymmetric per-sport TSS / set-count goals, canonical 80/20 bounds, and selection-based Top-$K$ extraction.
 - **Legacy Day Scheduler (`legacy`):** Single-workout-per-day model with exact weekly workout count, hard/easy and long-run adjacency, sport count bounds, weekly TSS tolerance band, weekly high-intensity ceiling, and single-solve ($K=1$) ratio goal programming.
@@ -36,6 +57,7 @@ Three operating profiles share this unified formulation:
 ### 2.2 Candidate Workout Attributes ($i \in W$)
 For each candidate workout $i$:
 - **Scalar loads & costs:** duration $D_i$ (min), aerobic $\text{TSS}_i$, mechanical strain $S^{\text{mech}}_i$, autonomic nervous system cost $\text{ANS}_i$, durability score $\text{Durab}_i \in [0, 10]$, threshold-or-harder minutes $t^{\text{thr}}_i$, schedule friction penalty $p^{\text{fric}}_i \in [0, 1]$, axial spinal load $X_i$, central/peripheral neuromuscular load $N_i$, Olympic barbell sets $\text{BB}_i \in \mathbb{Z}_{\ge 0}$, dumbbell/bodyweight sets $\text{DB}_i \in \mathbb{Z}_{\ge 0}$, and movement-pattern sets $\text{sets}_{i,\mu} \in \mathbb{Z}_{\ge 0}$ ($\mu \in \mathcal{M}$).
+- **Provenance:** $\text{ANS}_i$, $S^{\text{mech}}_i$ and strength TSS are computed from zone minutes by `physiology/load_model.py` (`ans_cost`, `zone_strain`; `ADR-034`) when the library is built, never typed in; $\text{Durab}_i$ and $t^{\text{thr}}_i$ come from the interval parse in `library/intervals.py` (`ADR-036`). The solver only reads these columns (`engine/config.py:WorkoutTable`).
 - **Zone minutes:** 5-zone vector $(t^{(5)}_{i,1}, \dots, t^{(5)}_{i,5})$, 7-zone vector $(t_{i,\text{Z1}}, \dots, t_{i,\text{Z5}})$, and **endurance-only 7-zone vector**:
   $$t^{\text{end}}_{i,z} = \begin{cases} t_{i,z} & \text{if } \text{sport}_i \in \mathcal{S}_{\text{end}} \\ t^{\text{cardio}}_{i,z} \text{ for } z \in \{\text{Z1}, \text{Z2}\},\; 0 \text{ otherwise} & \text{if } i \text{ is a lift + easy cardio combo} \\ 0 & \text{if } i \text{ is plain Strength} \end{cases}$$
 - **Effective running component** (incorporating standalone runs, lift+easy-run combos, and Bike$\to$Run brick run legs):
@@ -64,14 +86,14 @@ For each candidate workout $i$:
 
 ## 3. Pre-Solve Candidate Preparation & Filtering
 
-Before constructing the MILP matrix, the candidate library undergoes five deterministic transformations (disabled in `legacy` mode except where noted):
+Before constructing the MILP matrix, the candidate library undergoes five deterministic transformations, applied in this order by `UnifiedWeekEngine.__init__` (grey-zone drop, hard reclassification, feasibility filter, 80/20 pruning, combo synthesis, dominance pruning). All are disabled in `legacy` mode (`legacy_options`):
 
 ### 3.1 Quality Minutes ($q_i$), Grey-Zone Pre-Filter, and Hard/Key Classification
 For each endurance candidate $i \in \mathcal{S}_{\text{end}}$, raw Z4-equivalent quality minutes are:
 $$q^{\text{raw}}_i = \sum_{z \in \mathcal{Z}_7} w^{\text{qual}}_z \, t_{i,z} - \mathbb{I}[i \in W_{\text{stride}}] \cdot w^{\text{qual}}_{\text{Z5}} \, t_{i,\text{Z5}}, \qquad w^{\text{qual}} = \left(0,\, 0,\, \tfrac{1}{6},\, \tfrac{1}{3},\, \tfrac{2}{3},\, 1,\, 1\right)$$
 Alactic Z5 strides ($\le 20\text{ s}$) carry zero quality weight. An incidental surge allowance ($q_{\text{noise}} = 2.0$, $q_{\text{noise/h}} = 1.0\text{ h}^{-1}$) filters noise on long easy sessions:
 $$q_i = \begin{cases} 0 & \text{if } i \notin \mathcal{S}_{\text{end}} \text{ or } q^{\text{raw}}_i \le q_{\text{noise},s_i} + q_{\text{noise/h},s_i} \cdot \frac{D_i}{60} \\ q^{\text{raw}}_i & \text{otherwise} \end{cases}$$
-With default hard threshold $q_{\text{hard}} = 5.0$ and long-session thresholds $D^{\text{long}}_{\text{Run}} = 70\text{ min}$, $D^{\text{long}}_{\text{Bike}} = 120\text{ min}$ ($\infty$ otherwise):
+(`session_quality.py:{raw_quality, quality}`.) With default hard threshold $q_{\text{hard}} = 5.0$ (per sport, override via the `session_quality` config key) and long-session thresholds $D^{\text{long}}_{\text{Run}} = 70\text{ min}$, $D^{\text{long}}_{\text{Bike}} = 120\text{ min}$ ($\infty$ otherwise):
 - **Hard endurance:** $\text{hard\_endurance}_i = 1 \iff i \in \mathcal{S}_{\text{end}} \land q_i \ge q_{\text{hard},s_i}$.
 - **Grey-zone exclusion:** Any non-anchor, non-test endurance workout with $0 < q_i < q_{\text{hard},s_i}$ is dropped prior to building the model.
 - **Key session:** $i \in W_{\text{key}} \iff i \in \mathcal{S}_{\text{end}} \land (\text{hard\_endurance}_i = 1 \lor i \in W_{\text{anchor}} \lor D_i \ge D^{\text{long}}_{s_i})$.
@@ -79,16 +101,16 @@ With default hard threshold $q_{\text{hard}} = 5.0$ and long-session thresholds 
 ### 3.2 Unary Tier-0 Feasibility Pre-Filter
 Any non-anchor, non-required-test candidate $i$ is dropped if it violates daily axial load ($X_i > X^{\max}_{\text{day}}$) or has zero days $d \in D$ satisfying all unary gates:
 $$\text{allowed}(i, d) = 1 \;\land\; \big(d \notin D_{\text{wd}} \lor D_i \le D^{\max}_{\text{wd}}\big) \;\land\; N_i \le \alpha_d \, N^{\max}_{\text{day}}$$
-where $\alpha_d \in [0.60, 1.00]$ is the morning readiness scalar. If required heavy strength sessions $= 0$, all $i \in W_{\text{heavy\_str}}$ are dropped.
+where $\alpha_d \in [0.60, 1.00]$ is the morning readiness scalar (`control/mpc.py`) and $D^{\max}_{\text{wd}}$ is `weekday_single_workout_cap` (`pruning.py:filter_feasible_candidates`). If required heavy strength sessions $= 0$, all $i \in W_{\text{heavy\_str}}$ are dropped. The filter keeps anchors and `required_test` workouts unconditionally.
 
 ### 3.3 Stratified 80/20 Library Pruning
-Curated core workouts, anchors, test sessions, and stride-bearing workouts are always retained. Within the general 80/20 library pool:
+Curated core workouts, anchors, test sessions, and stride-bearing workouts are always retained. Within the general `8020_library` provenance pool (`pruning.py:prune_8020_candidates`, `ADR-029`):
 1. Near-duplicates within $(|\Delta D| \le 2.0\text{ min}, |\Delta \text{TSS}| \le 3.0)$ of a curated workout matching $(\text{sport}, \text{bucket}, \text{is\_indoor\_bike})$ are removed (where $\text{bucket} \in \{\text{easy}, \text{tempo}, \text{hi}\}$).
 2. If canonical long-course runs are present, 80/20-library `easy` runs with $D_i > 70\text{ min}$ are excluded so support-run slots stratify across $\le 70\text{ min}$.
 3. Up to $(\text{easy}=6, \text{tempo}=4, \text{hi}=4)$ evenly spaced representatives across $(D_i, \text{TSS}_i)$ are kept per $(\text{sport}, \text{bucket})$, always preserving the lowest-strain $59\text{–}65\text{ min}$ easy Run when available.
 
 ### 3.4 Lift + Easy Cardio Compound Synthesis
-When enabled, every plain heavy lower-body lift and up to 2 duration-distinct non-heavy lifts spawn up to 2 compound candidates each by appending $m \le 20\text{ min}$ of strictly $50/50$ Z1/Z2 Bike (for heavy lower-body lifts) or Bike/Run (for other lifts). All loads add to the base lift's loads; the compound retains $\text{sport} = \text{Strength}$ while exposing $\text{cardio\_sport}$ and $\text{cardio\_minutes}$ to cardio and running constraints, and passes through the unary feasibility filter.
+When enabled, every plain heavy lower-body lift and up to 2 duration-distinct non-heavy lifts (`max_non_heavy_bases`) spawn up to 2 compound candidates each (`max_combos_per_lift`) by appending $m = 20\text{ min}$ (`combo_cardio_max_minutes`) of strictly $50/50$ Z1/Z2 Bike (for heavy lower-body lifts) or Bike/Run (for other lifts). All loads add to the base lift's loads; the compound retains $\text{sport} = \text{Strength}$ while exposing $\text{cardio\_sport}$ and $\text{cardio\_minutes}$ to cardio and running constraints, and passes through the unary feasibility filter.
 
 ### 3.5 Exact-Clone Dominance Pruning
 Non-protected workouts in $\mathcal{S}$ that are identical across all structural, load, zone, flag, muscle-set, and split-group attributes are grouped. Within each group, up to $\min(7, \max(1, f^{\max}_s))$ workouts are kept (ranked by lowest `preference_penalty`, lowest variety cost $\nu_i$, highest `durability_score`, and curated provenance preferred over 80/20-library); any candidate dominated across all three cost-only terms is dropped without affecting optimality.
@@ -143,10 +165,10 @@ Each Tier-1 slack category $c$ occupies a unique rank $k(c) \in \{0, 1, \dots\}$
 
 Because at most $7$ units of slack can occur in any category, weighting by $B^{k(c)}$ with base $B = 8$ makes the scalarized sum strictly lexicographic:
 $$\min \; Z_{\text{Tier-1}} = \sigma_{\text{acwr}} + \sum_{\sigma \in \Sigma \setminus \{\sigma_{\text{acwr}}\}} 8^{k(c(\sigma))} \, \sigma$$
-($\sigma_{\text{acwr}}$ carries unit weight $1.0$, equal to $8^0$). Phase A is solved to optimality (`mip_rel_gap = 0`, `mip_abs_gap = 0.5`). On `meso` and `legacy`, unbounded Tier-2 goal rows are stripped during Phase A.
+($\sigma_{\text{acwr}}$ carries unit weight $1.0$, equal to $8^0$). Phase A is solved to optimality (`mip_rel_gap = 0`, `mip_abs_gap = 0.5`). On every non-`hybrid` goal profile, the unbounded Tier-2 goal rows (`goal:*`, `8020_low_target`, `8020_zone_x`) are deleted from the Phase A copy of the model (`engine.py:solve._build_phase_a`); `hybrid` keeps them because its deviations are bounded by $10^4$. `legacy` has no Tier-1 layer, so it has no Phase A. The relaxation order is `Tier1Registry` (`safety_constraints.py`); `DEFAULT_RELAXATION_ORDER` there also lists the Tier-2 goal `reduce_weekly_tss`, which is skipped for ranking. The $\sigma_{\text{acwr}}$ waiver has weight $1.0$, the same weight as the cheapest ranked category (`extend_rest_days`, $8^0$), so the two are tied rather than strictly ordered.
 
 ### 5.2 Phase B: Tier-1 Locking & Tier-2 Optimization
-After Phase A returns optimal values $\sigma^*$, every weight group $W_w = \{\sigma \in \Sigma : \text{weight}(\sigma) = w\}$ is locked to $v^*_w = \sum_{\sigma \in W_w} \text{round}(\sigma^*)$ (zeroed via bounds if $v^*_w = 0$, fixed via bounds if $|W_w| = 1$, or constrained via $\sum_{\sigma \in W_w} \sigma \le v^*_w + 0.5$ if $|W_w| > 1$), Tier-1 costs are set to $0$, and `run_share` indicators $z_1..z_4$ are tightened to the realized run-count range $[f^{\min}_{\text{Run}} - \sigma^*_{\text{freq,Run}},\, f^{\max}_{\text{Run}}]$. Phase B then minimizes $Z_{\text{Tier-2}}$ to relative gap $1\%$ (default).
+After Phase A returns optimal values $\sigma^*$, every weight group $W_w = \{\sigma \in \Sigma : \text{weight}(\sigma) = w\}$ is locked to $v^*_w = \sum_{\sigma \in W_w} \text{round}(\sigma^*)$ (zeroed via bounds if $v^*_w = 0$, fixed via bounds if $|W_w| = 1$, or constrained via $\sum_{\sigma \in W_w} \sigma \le v^*_w + 0.5$ if $|W_w| > 1$), Tier-1 costs are set to $0$, and `run_share` indicators $z_1..z_4$ are tightened to the realized run-count range $[f^{\min}_{\text{Run}} - \sigma^*_{\text{freq,Run}},\, f^{\max}_{\text{Run}}]$. Phase B then minimizes $Z_{\text{Tier-2}}$ to relative gap $1\%$ (the engine's `mip_rel_gap`, default $0.01$) with `mip_abs_gap = 1e-6`, sub-MIP heuristics (RINS, RENS, feasibility jump) switched off, and falls back to the Phase A incumbent if Phase B finds none (`safety_constraints.py:lexicographic_solve`). Later Top-$K$ solves reuse the locked model and run Phase B only. There is no MIP start of the Phase A solution in Phase B (see discrepancy TASK-091).
 
 ### 5.3 Tier-2 Objective: Mesocycle Scheduler (`meso`)
 $$\min \; Z^{\text{meso}}_{\text{Tier-2}} = \sum_{i \in W} c^{\text{meso}}_i \, s_i + w_{\text{double}} \sum_{d \in D} \text{double}_d + G^{\text{meso}} + G^{\text{80/20}} + G^{\text{TTE}}$$
@@ -154,14 +176,14 @@ $$\min \; Z^{\text{meso}}_{\text{Tier-2}} = \sum_{i \in W} c^{\text{meso}}_i \, 
 1. **Per-Workout & Double-Day Costs:**
    $$c^{\text{meso}}_i = -w_{\text{durab}} \frac{\text{Durab}_i}{\max_{j \in W} \text{Durab}_j} + w_{\text{fric}} \, p^{\text{fric}}_i + w_{\text{variety}} \, \nu_i$$
    Defaults: $w_{\text{durab}} = 25.0$, $w_{\text{fric}} = 5.0$, $w_{\text{variety}} = 4.0$, $w_{\text{double}} = 0.5$.
-   The multi-week variety recency weight $\nu_i$ (zero for anchors and non-key workouts) over window $V$ (default $3$ weeks) is:
-   $$\nu_i = \begin{cases} \displaystyle\sum_{k=0}^{\min(V, L)-1} \frac{V - k}{V} \, \mathbb{I}\!\left[\text{code}_i \in K_{w-1-k}\right] & \text{if } i \in W_{\text{key}} \setminus W_{\text{anchor}} \\ 0 & \text{otherwise} \end{cases}$$
-   where $K_{w-1-k}$ is the set of non-anchor key workout codes scheduled $k+1$ weeks earlier.
+   The multi-week variety recency weight $\nu_i$ (zero for anchors and non-key workouts; `engine/variety.py`) over window $V$ (`variety_window`, default $3$; the carry-in keeps at most `VARIETY_MEMORY_WEEKS` $= 4$ weeks) is, with $L$ the number of remembered weeks and $V' = \min(V, L)$:
+   $$\nu_i = \begin{cases} \displaystyle\sum_{k=0}^{V'-1} \frac{V' - k}{V'} \, \mathbb{I}\!\left[\text{code}_i \in K_{w-1-k}\right] & \text{if } i \in W_{\text{key}} \setminus W_{\text{anchor}} \\ 0 & \text{otherwise} \end{cases}$$
+   where $K_{w-1-k}$ is the set of non-anchor key workout codes scheduled $k+1$ weeks earlier. The denominator is $V'$, not $V$, so a season with fewer than $V$ weeks of history uses the shorter window (`variety.py:recency_weights`). In the cost, $p^{\text{fric}}_i$ is the workout's `preference_penalty`.
 
 2. **Dimensionless Mesocycle Soft Goals ($G^{\text{meso}}$):**
    With target weekly TSS $T_{\text{TSS}}$ (default $540.0$) and nominal weekly duration $D_{\text{nom}}$ (default $640.0$):
    $$G^{\text{meso}} = \frac{w_{\text{tss}}}{T_{\text{TSS}}}\left(d^+_{\text{tss}} + d^-_{\text{tss}}\right) + \sum_{z \in \mathcal{Z}_5} \frac{w_{\text{zone}}}{D_{\text{nom}}}\left(d^+_{\text{zone},z} + d^-_{\text{zone},z}\right) + \sum_{s \in \mathcal{S}} \frac{w_{\text{sdur}}}{D_{\text{nom}}}\left(d^+_{\text{sdur},s} + d^-_{\text{sdur},s}\right) + \sum_{s \in \{\text{Bike}, \text{Run}\}} \frac{w_{\text{stss}}}{T_{\text{TSS}}}\left(d^+_{\text{stss},s} + d^-_{\text{stss},s}\right)$$
-   Defaults: $w_{\text{tss}} = 100.0$, $w_{\text{zone}} = 80.0$, $w_{\text{sdur}} = 50.0$, $w_{\text{stss}} = 45.0$.
+   Defaults: $w_{\text{tss}} = 100.0$, $w_{\text{zone}} = 80.0$, $w_{\text{sdur}} = 50.0$, $w_{\text{stss}} = 45.0$ (`MesoCycleTargetsAndConstraints`, `model/candidates.py`), with default targets $p^{\text{tgt}}_z = (0.25, 0.55, 0.14, 0.05, 0.01)$, $r^{\text{dur}} = (\text{Swim } 0.15, \text{Bike } 0.45, \text{Run } 0.33, \text{Strength } 0.07)$ and $r^{\text{tss}} = (\text{Bike } 0.60, \text{Run } 0.40)$.
    The associated equality rows are:
    - **Weekly TSS:** $\displaystyle\sum_{i \in W} \text{TSS}_i \, s_i - d^+_{\text{tss}} + d^-_{\text{tss}} = T_{\text{TSS}}$
    - **5-Zone Balance ($z \in \mathcal{Z}_5$):** $\displaystyle\sum_{i \in W} \left(t^{(5)}_{i,z} - p^{\text{tgt}}_z D_i\right) s_i - d^+_{\text{zone},z} + d^-_{\text{zone},z} = 0$
@@ -171,7 +193,7 @@ $$\min \; Z^{\text{meso}}_{\text{Tier-2}} = \sum_{i \in W} c^{\text{meso}}_i \, 
      where Bike$\to$Run bricks allocate $\text{TSS}_i \cdot \frac{D^{\text{brick\_run}}_i}{\max(D_i, 10^{-9})}$ to Run and the remainder to Bike.
 
 3. **Canonical 80/20 Soft Goals ($G^{\text{80/20}}$)** (active in both `meso` and `hybrid`):
-   Over $I_{\text{end}} = \{i \in W : T^{\text{end}}_i > 0\}$ with $T^{\text{end}}_i = \sum_{z \in \mathcal{Z}_7} t^{\text{end}}_{i,z}$, $\text{Low}_i = t^{\text{end}}_{i,\text{Z1}} + t^{\text{end}}_{i,\text{Z2}}$, and scale $\Gamma_{80/20} = \max(1.0, D^{\text{end}}_{\text{nom}})$ (default $D^{\text{end}}_{\text{nom}} = 480.0$):
+   Over $I_{\text{end}} = \{i \in W : T^{\text{end}}_i > 0\}$ with $T^{\text{end}}_i = \sum_{z \in \mathcal{Z}_7} t^{\text{end}}_{i,z}$, $\text{Low}_i = t^{\text{end}}_{i,\text{Z1}} + t^{\text{end}}_{i,\text{Z2}}$, and scale $\Gamma_{80/20} = \max(1.0, D^{\text{end}}_{\text{nom}})$, where $D^{\text{end}}_{\text{nom}}$ is the config's `nominal_weekly_duration` (the same key the meso goals use, so $640$ for a `MesoCycleTargetsAndConstraints`; the code default of $480.0$ applies only to a config that does not define it, e.g. a hybrid dict):
    $$G^{\text{80/20}} = \frac{w_{80/20,\text{low}}}{\Gamma_{80/20}} \, d^-_{80/20} + \frac{w_{\text{ZX}}}{\Gamma_{80/20}} \, d^+_{\text{ZX}}$$
    Defaults: $w_{80/20,\text{low}} = 80.0$, $w_{\text{ZX}} = 80.0$, $p^{\text{tgt}}_{\text{low}} = 0.80$:
    - **Low-intensity soft target** (one-sided, only shortfall penalized):
@@ -193,7 +215,7 @@ $$\min \; Z^{\text{hybrid}}_{\text{Tier-2}} = \sum_{i \in W} c^{\text{hybrid}}_i
   Defaults: $w_{\text{ans}} = 0.20$, $w_{\text{durab}} = 0.35$, $w_{\text{variety}} = 4.0$, $w_{\text{double}} = 5.0$, $w_{\text{rest}} = 18.0$, $w_{\text{brick}} = 4.0$.
 - **Asymmetric per-sport TSS & movement-pattern set goals ($G^{\text{hybrid}}$):**
   $$G^{\text{hybrid}} = \sum_{s \in \mathcal{S}} \frac{1}{\max(1, T^{\text{tss}}_s)} \left(w^+_{\text{tss}} d^+_{\text{tss},s} + w^-_{\text{tss}} d^-_{\text{tss},s}\right) + \sum_{\mu \in \mathcal{M}} \frac{1}{\max(1, T^{\text{sets}}_{\mu})} \left(w^+_{\text{sets}} d^+_{\text{sets},\mu} + w^-_{\text{sets}} d^-_{\text{sets},\mu}\right)$$
-  Defaults: $w^-_{\text{tss}} = 150.0$, $w^+_{\text{tss}} = 100.0$, $w^-_{\text{sets}} = 150.0$, $w^+_{\text{sets}} = 100.0$.
+  Defaults: $w^-_{\text{tss}} = 150.0$, $w^+_{\text{tss}} = 100.0$, $w^-_{\text{sets}} = 150.0$, $w^+_{\text{sets}} = 100.0$; targets $T^{\text{tss}} = (\text{Swim } 100, \text{Bike } 260, \text{Run } 198, \text{Strength } 52)$ and $T^{\text{sets}}_\mu = 10$. The movement-pattern set target is a soft goal, not a hard minimum (see discrepancy TASK-092). The superseded `tiz_band` option is off in both presets.
   Goal rows:
   $$\sum_{i \in W_s} \text{TSS}_i \, s_i - d^+_{\text{tss},s} + d^-_{\text{tss},s} = T^{\text{tss}}_s \quad \forall s \in \mathcal{S}$$
   $$\sum_{i \in W : \text{sets}_{i,\mu} > 0} \text{sets}_{i,\mu} \, s_i - d^+_{\text{sets},\mu} + d^-_{\text{sets},\mu} = T^{\text{sets}}_{\mu} \quad \forall \mu \in \mathcal{M}$$
@@ -216,7 +238,7 @@ over weekly TSS (scale $T_{\text{TSS}}$), Bike/Run/(optional Swim) duration spli
 2. **Unary Time, Facility, and Weekday Caps:**
    For every $i \in W, d \in D$, if $\text{allowed}(i, d) = 0$ or ($d \in D_{\text{wd}}$ and weekday cap $D^{\max}_{\text{wd}}$ is set and $D_i > D^{\max}_{\text{wd}}$):
    $$x_{i,d} = 0$$
-   If $\sum_{d \in D} \text{allowed}^{\text{eff}}(i, d) = 0$, then $s_i = 0$.
+   (emitted as column-bound fixes, not rows, in `safety_constraints.py:add_tier0_safety`). If $\sum_{d \in D} \text{allowed}^{\text{eff}}(i, d) = 0$, then $s_i = 0$.
    Here $\text{allowed}(i, d) = 1$ requires:
    - $D_i \le \text{cap}_d$ (daily duration cap),
    - facility access for the workout's sport(s) (including `cardio_sport` on combos; Bike+Run for run bricks or Swim+Bike for swim bricks),
@@ -225,7 +247,7 @@ over weekly TSS (scale $T_{\text{TSS}}$), Bike/Run/(optional Swim) duration spli
 
 3. **Intra-Week Fixed Days & Readiness Overrides** (when receding-horizon re-solve is active):
    - For any past day $d$ with fixed workout set $F_d \subseteq W$: $x_{i,d} = 1$ for $i \in F_d$ and $x_{i,d} = 0$ for $i \notin F_d$.
-   - For any day $d$ flagged as `disallowed_hard` (e.g. morning Red Alert readiness): $x_{i,d} = 0$ for all $i \in W_{\text{hard}}$.
+   - For any day $d$ flagged as `disallowed_hard` (e.g. morning Red Alert readiness): $x_{i,d} = 0$ for every hard-endurance workout and every workout whose `is_heavy_strength` attribute is set (`calendar.py:add_fixed_days`; note this reads the attribute, not the `heavy_dl`/`heavy_sq` flags that define $W_{\text{heavy\_str}}$).
 
 4. **Daily Duration Ceilings:**
    $$\sum_{i \in W} D_i \, x_{i,d} \le \text{cap}_d \qquad \forall d \in D$$
@@ -300,12 +322,12 @@ All rules below are hard constraints (`meso` and `hybrid`):
      $$\sum_{i \in W^*_{\text{run}}} s_i = z_1 + 2 z_2 + 3 z_3 + v, \qquad 4 z_{\ge 4} \le v \le n_{\text{upper}}\, z_{\ge 4}$$
    - **Total weekly run minutes:**
      $$r_{\text{tot}} = \sum_{i \in W^*_{\text{run}}} D^{\text{run}}_i \, s_i$$
-   - **Conditioned share caps** for $n \in \{4, 3, 2\}$ (where $\rho_4 = 0.32$ or tighter when injured, $\rho_3 = 0.40$, $\rho_2 = 0.60$, $\rho_1 = 1.00$):
+   - **Conditioned share caps** for $n \in \{4, 3, 2\}$ (where $\rho_4 = 0.32$ by default (`max_single_run_vol_ratio` / `long_run_cap_ratio`, `ADR-003`), $\rho_3 = 0.40$, $\rho_2 = 0.60$ (`pigeonhole_run_share`, `ADR-013`), $\rho_1 = 1.00$):
      $$D^{\text{run}}_i \, s_i - \rho_n \, r_{\text{tot}} - \sum_{m \in \{1,2,3,4\} \setminus \{n\}} D^{\text{run}}_i \max\!\left(0,\, 1 - \frac{\rho_n}{\rho_m}\right) z_m \le 0 \qquad \forall i \in W^*_{\text{run}}$$
    - **Absolute long-run cap for $< 4$ runs** (when active with resolved cap $L$):
      Let $L_{\text{eff}} = \max(L, \min_{i \in W^*_{\text{run}}} D^{\text{run}}_i)$, where:
      $$L = \min\!\Big(\max(L_{\text{floor}},\, D^{\text{prev\_longest}} + \Delta L_{\text{step}}) \text{ [in-season]},\;\; \max(L_{\text{floor}},\, L_{\text{reentry\_max}}) \text{ [if re-entry or isolated]}\Big)$$
-     (defaults $L_{\text{floor}} = 30\text{ min}$, $\Delta L_{\text{step}} = 10\text{ min}$). Then for every $i \in W^*_{\text{run}}$ with $D^{\text{run}}_i > L_{\text{eff}}$:
+     The rule is off unless `long_run_step_min` or `reentry_long_run_max_min` is configured (library default: off; the athlete profile enables it with $L_{\text{floor}} = 30\text{ min}$, $\Delta L_{\text{step}} = 10\text{ min}$, and a re-entry ceiling of $45\text{ min}$ for `CURRENT_ATHLETE`; `ADR-022`). The progression cap needs a carry-in with load state; the re-entry cap also applies to an isolated week. Then for every $i \in W^*_{\text{run}}$ with $D^{\text{run}}_i > L_{\text{eff}}$:
      $$s_i - z_{\ge 4} \le 0$$
 
 ### 6.4 Session Structure, Canonical 80/20, and Strength Constraints
@@ -353,7 +375,7 @@ Upper bounds are Tier-0 hard; lower bounds carry named Tier-1 slacks:
 
 ### 6.6 Cross-Week Carry-In & In-Model Load Dynamics (Closed-Loop Season)
 
-When carry-in state from week $w-1$ is active, the previous Sunday ($d = -1$) state and end-of-week physiological EWMAs enter directly as constants of the MILP:
+These rows exist only when a `WeekCarryIn` with `is_active` is supplied (a season solve, `control/season.py`); the ACWR, ODI, CTL-ramp and run-minutes rows additionally need `carry_in.load`. An isolated single-week solve has none of them, so the ACWR/ODI invariants hold in-model only for season solves. When carry-in state from week $w-1$ is active, the previous Sunday ($d = -1$) state and end-of-week physiological EWMAs enter directly as constants of the MILP:
 
 1. **Week-Boundary Continuity ($d = 0$, Monday):**
    - If day $-1$ had a hard session: $\sum_{i \in W_{\text{hard}}} x_{i,0} = 0$.
@@ -370,7 +392,7 @@ When carry-in state from week $w-1$ is active, the previous Sunday ($d = -1$) st
    Let $f_{d,k}(\rho) = \alpha_a(1 - \alpha_a)^{d-k} - \rho\,\alpha_c(1 - \alpha_c)^{d-k}$ and $\text{const}_d(\rho) = (1 - \alpha_a)^{d+1} A_0 - \rho(1 - \alpha_c)^{d+1} C_0$:
    - **Tier-0 ACWR Ceiling** ($\rho_{\max} = 1.20$ in re-entry, $1.25$ post-re-entry, capped at $1.15$ for Masters):
      $$\sum_{k=0}^{d} f_{d,k}(\rho_{\max}) \sum_{i \in W_{\text{run}}} S^{\text{run}}_i \, x_{i,k} \le \max\!\left(\varepsilon_{\text{acwr}} - \text{const}_d(\rho_{\max}),\; 0\right)$$
-     where $\varepsilon_{\text{acwr}} = \max(\alpha_a - \rho_{\max}\alpha_c,\, 0) \cdot \min_{i \in W_{\text{Run}}} S^{\text{mech}}_i$ guarantees admissibility of one minimal-run bump from a detrained baseline.
+     where $\varepsilon_{\text{acwr}} = \max(\alpha_a - \rho_{\max}\alpha_c,\, 0) \cdot \min S^{\text{mech}}$ (minimum over the positive-strain Run rows of the whole library, `control/carry.py:acwr_eps_floor`) guarantees admissibility of one minimal-run bump from a detrained baseline.
    - **Tier-1 ACWR Undertraining Floor** ($\rho_{\min} = 0.80$, waived to $0$ in deloads):
      $$\sum_{k=0}^{d} f_{d,k}(\rho_{\min}) \sum_{i \in W_{\text{run}}} S^{\text{run}}_i \, x_{i,k} + M_d \, \sigma_{\text{acwr}} \ge -\text{const}_d(\rho_{\min})$$
      where $M_d = \max\big(0,\; -\text{const}_d(\rho_{\min}) - \sum_{\text{neg}} \text{coef}\big)$ is the tightest non-negative Big-M coefficient.
@@ -378,15 +400,15 @@ When carry-in state from week $w-1$ is active, the previous Sunday ($d = -1$) st
 3. **In-Model Run-Strain Orthopedic Dissociation Index ($\text{ODI}^{\text{run}}$, Tier 0):**
    With $\alpha_f = 1 - e^{-1/35}$, $\alpha_s = 1 - e^{-1/\tau_s}$ ($\tau_s = 120\text{ d}$, or $210\text{ d}$ for Masters), carried-in EWMAs $F_0, S_0$ of daily run strain, and ceiling $\rho_{\text{odi}} = 1.35$ ($1.20$ for Masters):
    $$\sum_{k=0}^{d} \left[\alpha_f(1 - \alpha_f)^{d-k} - \rho_{\text{odi}}\,\alpha_s(1 - \alpha_s)^{d-k}\right] \sum_{i \in W_{\text{run}}} S^{\text{run}}_i \, x_{i,k} \le \max\!\left(\varepsilon_{\text{odi}} - \text{const}^{\text{odi}}_d,\; 0\right) \qquad \forall d \in D$$
-   where $\text{const}^{\text{odi}}_d = (1 - \alpha_f)^{d+1} F_0 - \rho_{\text{odi}}(1 - \alpha_s)^{d+1} S_0$ and $\varepsilon_{\text{odi}} = \max(\alpha_f - \rho_{\text{odi}}\alpha_s,\, 0) \cdot \min_{i \in W_{\text{Run}}} S^{\text{mech}}_i$.
+   where $\text{const}^{\text{odi}}_d = (1 - \alpha_f)^{d+1} F_0 - \rho_{\text{odi}}(1 - \alpha_s)^{d+1} S_0$ and $\varepsilon_{\text{odi}} = \max(\alpha_f - \rho_{\text{odi}}\alpha_s,\, 0) \cdot \min S^{\text{mech}}$ (library-wide minimum run strain, `control/carry.py:odi_eps_floor`). A day's ODI row is skipped when it provably cannot bind: when spending the whole weekly run-strain cap at that day's largest coefficient still satisfies the right-hand side (`load_dynamics.py:_odi_rows`). There is no ODI floor.
 
 4. **Weekly Banister CTL Ramp Ceiling (Tier 0):**
    With exact Banister decay $\beta = 1 - e^{-1/42}$ and start-of-week all-sport $\text{CTL}_0$:
    $$\sum_{d=0}^{6} \beta(1 - \beta)^{6-d} \sum_{i \in W} \text{TSS}_i \, x_{i,d} \le \Delta\text{CTL}_{\max} + \left(1 - (1 - \beta)^7\right) \text{CTL}_0$$
-   (defaults: $\Delta\text{CTL}_{\max} = 3.75$ standard, $2.75$ Masters).
+   (`max_weekly_ctl_ramp`, athlete-profile default $3.75$; Masters $\min(\cdot, 2.75)$, `control/carry.py`). The sum runs over every Bike, Run, Swim, Brick and Strength workout.
 
 5. **Re-Entry Weekly Run-Minutes Guard (Tier 0):**
-   Active while re-entry applies ($\text{run\_CTL} < \text{exit}$), with $R_{\max} = \max(60,\, D^{\text{run}}_{w-1} + 15)$:
+   Active while re-entry applies ($\text{run\_CTL} < 15$, `reentry_run_ctl_exit`, and the profile has `reentry_phase`), with $R_{\max} = \max(60,\, D^{\text{run}}_{w-1} + 15)$ (`reentry_run_minutes_floor`, `max_weekly_run_minutes_increase`):
    $$\sum_{i \in W_{\text{run}}} D^{\text{run}}_i \, s_i \le R_{\max}$$
 
 ### 6.7 Legacy Day-Scheduler Structural Constraints (`legacy` only)
@@ -401,14 +423,14 @@ When carry-in state from week $w-1$ is active, the previous Sunday ($d = -1$) st
 ## 7. Symmetry Breaking, Top-$K$ Cuts, and Post-Solve Ordering
 
 ### 7.1 Week-Reversal Symmetry Breaking
-When the entire week is invariant under calendar reversal $d \mapsto 6 - d$ — specifically: no active carry-in, not `partition_brick` and not `legacy`, no weekday-only cap, no fixed/disallowed days, not `layout` cut mode, and palindromic daily caps, `two_windows`, `readiness_alpha`, and $\text{allowed}(i, d) = \text{allowed}(i, 6 - d)$ for all $i \in W, d \in \{0,1,2\}$ — one ordering cut eliminates mirrored duplicates without affecting optimality:
+When the entire week is invariant under calendar reversal $d \mapsto 6 - d$ — specifically: no active carry-in, not `partition_brick` and not `legacy`, no weekday-only cap, no fixed/disallowed days, not `layout` cut mode, and palindromic daily caps, `two_windows`, `readiness_alpha`, and $\text{allowed}(i, d) = \text{allowed}(i, 6 - d)$ for all $i \in W, d \in \{0,1,2\}$ — one ordering cut eliminates mirrored duplicates without affecting optimality. Because the `meso` preset uses `partition_brick`, in practice this row can be emitted only for the `hybrid` preset (`symmetry.py:is_week_reversal_symmetric`):
 $$\sum_{d \in D \setminus \{3\}} (d - 3) \sum_{i \in W} D_i \, x_{i,d} \le 0$$
 
 ### 7.2 Top-$K$ Plan Extraction Cuts
 Given incumbent $r \in \{0, \dots, K-2\}$ with selected workout set $S^{(r)} = \{i \in W : s^{(r)}_i = 1\}$ and $(i,d)$ layout $P^{(r)} = \{(i,d) : x^{(r)}_{i,d} = 1\}$:
 - **Selection cut (default, parameter $m \ge 1$, default $m = 1$):** Forces the next plan to drop at least $m$ chosen workouts so alternatives differ in session selection rather than day permutations:
   $$\sum_{i \in S^{(r)}} s_i \le |S^{(r)}| - m$$
-- **Layout cut (optional):** Excludes only the exact $(i, d)$ assignment:
+- **Layout cut (optional, `cut_mode='layout'`; `cut_mode='none'` stops after one plan):** Excludes only the exact $(i, d)$ assignment:
   $$\sum_{(i,d) \in P^{(r)}} x_{i,d} \le |P^{(r)}| - 1$$
 Top-$K$ extraction terminates early if the right-hand side becomes negative or the solver becomes infeasible.
 
