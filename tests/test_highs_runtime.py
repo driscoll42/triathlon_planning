@@ -11,7 +11,7 @@ import textwrap
 import highspy
 import numpy as np
 
-from triplan.solver.highs_runtime import run_and_check, apply_threads
+from triplan.solver.highs_runtime import apply_threads, run_and_check
 
 
 def _tiny_mip(infeasible=False):
@@ -45,7 +45,7 @@ def test_infeasible_result_exposes_no_solution():
 
 
 def test_mixed_thread_requests_in_one_process_no_longer_fail():
-    script = textwrap.dedent(f"""
+    script = textwrap.dedent("""
         import highspy, numpy as np
         from triplan.solver.highs_runtime import apply_threads, run_and_check
         def solve(t):

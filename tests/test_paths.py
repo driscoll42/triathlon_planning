@@ -24,7 +24,7 @@ def test_cli_save_path_repo_anchored_regardless_of_cwd(monkeypatch, tmp_path):
 
 
 def test_legacy_path_constants_match():
-    from triplan.library.loader import ROOT, LIBRARY_PATH
+    from triplan.library.loader import LIBRARY_PATH, ROOT
     from triplan.physiology.athlete_profile import PROFILE_PATH
     assert Path(ROOT) == paths.REPO_ROOT
     assert Path(LIBRARY_PATH) == paths.DATA_DIR / "workout_library.csv"

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
 import math
 import random
+from datetime import date, timedelta
 from statistics import mean, median, quantiles
 from time import perf_counter
 

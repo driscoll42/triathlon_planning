@@ -1,25 +1,25 @@
 import time
+
 import pandas as pd
 
-from triplan.model.classes import triVariables as triv
-from triplan.library.util import load_workouts
-from triplan.solver.highs_optimization import (
-    optimize_weekly_schedule,
-    optimize_multi_week_step_cycle,
-    get_periodized_zone_ratios,
-    evaluate_plan_with_original_score,
-    prepare_workout_df,
-    filter_viable_workouts,
-)
-from triplan.solver.scheduler import TriathlonMILPScheduler
-from triplan.model.candidates import MesoCycleTargetsAndConstraints
 from triplan.control.mpc import ClosedLoopMPCController
-from triplan.physiology.state import AthletePhysiologicalState
-from triplan.library.candidates import build_default_candidate_library, build_hybrid_candidate_library
-from triplan.solver.hybrid import HybridAthleteMILPOptimizer
 from triplan.control.season import format_plan_to_dataframe, generate_closed_loop_season_schedule
-from triplan.physiology.athlete_profile import CURRENT_ATHLETE, AthleteProfile
+from triplan.library.candidates import build_default_candidate_library, build_hybrid_candidate_library
+from triplan.library.util import load_workouts
+from triplan.model.candidates import MesoCycleTargetsAndConstraints
+from triplan.model.classes import triVariables as triv
 from triplan.paths import training_plan_path
+from triplan.physiology.athlete_profile import CURRENT_ATHLETE
+from triplan.solver.highs_optimization import (
+    evaluate_plan_with_original_score,
+    filter_viable_workouts,
+    get_periodized_zone_ratios,
+    optimize_multi_week_step_cycle,
+    optimize_weekly_schedule,
+    prepare_workout_df,
+)
+from triplan.solver.hybrid import HybridAthleteMILPOptimizer
+from triplan.solver.scheduler import TriathlonMILPScheduler
 
 
 def season_summary_path(distance):
@@ -92,9 +92,9 @@ def run_highs_single_solve(df, time_limit=4.0, threads=2):
 
 def run_day_by_day_schedule(df):
     """Generates a fully scheduled Mon-Sun calendar adhering to Matt Fitzgerald's Hard/Easy rule."""
-    print(f"\n=======================================================")
-    print(f"  DAY-BY-DAY SCHEDULER: MATT FITZGERALD HARD/EASY RULE & TIME CAPS")
-    print(f"=======================================================")
+    print("\n=======================================================")
+    print("  DAY-BY-DAY SCHEDULER: MATT FITZGERALD HARD/EASY RULE & TIME CAPS")
+    print("=======================================================")
     t0 = time.time()
     schedule_df = optimize_weekly_schedule(
         df=df,
@@ -130,9 +130,9 @@ def run_day_by_day_schedule(df):
 
 def run_3_week_step_cycle(df, weeks_to_race=10, race_distance='70.3'):
     """Generates a complete 3-Week Step Cycle (Base, Overload, Recovery) with periodized zones."""
-    print(f"\n=======================================================")
+    print("\n=======================================================")
     print(f"  3-WEEK STEP CYCLE PERIODIZATION ({weeks_to_race} Weeks to {race_distance} Race)")
-    print(f"=======================================================")
+    print("=======================================================")
     t0 = time.time()
     cycle_df = optimize_multi_week_step_cycle(
         df=df,
@@ -253,10 +253,10 @@ def run_16_week_olympic_schedule(df):
     incorporating empirical 85/15 intensity, 3-week step cycles, dynamic periodization,
     the Hard/Easy Rule (with Swim exemption), and day-specific duration caps.
     """
-    print(f"\n=======================================================")
-    print(f"  16-WEEK OLYMPIC DISTANCE SCHEDULE GENERATION (LEVEL 0 EQUIVALENT)")
-    print(f"  Incorporating 85/15 Default, 3-Week Step Cycles, Hard/Easy Rule, & Swim Exemption")
-    print(f"=======================================================")
+    print("\n=======================================================")
+    print("  16-WEEK OLYMPIC DISTANCE SCHEDULE GENERATION (LEVEL 0 EQUIVALENT)")
+    print("  Incorporating 85/15 Default, 3-Week Step Cycles, Hard/Easy Rule, & Swim Exemption")
+    print("=======================================================")
     t0 = time.time()
     triv.set_distance_profile('olympic')
     daily_df, summary_df = generate_16_week_olympic_schedule(df, time_limit_per_week=3.5)
@@ -279,10 +279,10 @@ def run_closed_loop_optimizer_demo(df=None):
     Dual-load (Aerobic TSS vs Mechanical Strain), ANS exponential costing,
     keep-hard-days-hard strength stacking, and 3-Tier Closed-Loop MPC.
     """
-    print(f"\n=======================================================")
-    print(f"  CLOSED-LOOP TRIATHLON TRAINING OPTIMIZER DEMO")
-    print(f"  Dual-Load Tracking (TSS vs Mech Strain), ANS Recovery, & 3-Tier MPC")
-    print(f"=======================================================")
+    print("\n=======================================================")
+    print("  CLOSED-LOOP TRIATHLON TRAINING OPTIMIZER DEMO")
+    print("  Dual-Load Tracking (TSS vs Mech Strain), ANS Recovery, & 3-Tier MPC")
+    print("=======================================================")
     t0 = time.time()
 
     # 1. Build library
@@ -337,10 +337,10 @@ def run_closed_loop_season_demo(distance: str = "olympic"):
     Demonstrates full periodized multi-month season planning with 3-Tier Closed-Loop MPC.
     Supports distance='olympic' (16 weeks) or distance='70.3' (20 weeks).
     """
-    print(f"\n=======================================================")
+    print("\n=======================================================")
     print(f"  CLOSED-LOOP {distance.upper()} MULTI-MONTH SEASON GENERATOR")
-    print(f"  3-Tier MPC: Periodization Step-Cycles + Receding-Horizon Recalibration")
-    print(f"=======================================================")
+    print("  3-Tier MPC: Periodization Step-Cycles + Receding-Horizon Recalibration")
+    print("=======================================================")
     t0 = time.time()
     daily_df, summary_df = generate_closed_loop_season_schedule(
         profile=CURRENT_ATHLETE,
@@ -369,10 +369,10 @@ def run_hybrid_athlete_demo():
     - Coherent Strength Architecture: Solves for Option A (Texas/HLM) vs Option B (Upper/Lower)
     - 3-Tier Closed-Loop MPC: Morning HRV/RHR telemetry, Kalman e1RM, Mesocycle undulation
     """
-    print(f"\n=======================================================")
-    print(f"  DUAL-OBJECTIVE HYBRID ATHLETE OPTIMIZER (HAOS) DEMO")
-    print(f"  Balancing Swim, Bike, Run, & Lifting with 75 lb DB Boundary")
-    print(f"=======================================================")
+    print("\n=======================================================")
+    print("  DUAL-OBJECTIVE HYBRID ATHLETE OPTIMIZER (HAOS) DEMO")
+    print("  Balancing Swim, Bike, Run, & Lifting with 75 lb DB Boundary")
+    print("=======================================================")
     t0 = time.time()
 
     # 1. Load library and athlete configuration
@@ -387,10 +387,10 @@ def run_hybrid_athlete_demo():
     print(f"Solved Top-{len(plans)} Distinct Hybrid Schedules in {dur:.3f}s:\n")
 
     for plan in plans:
-        print(f"----------------------------------------------------------------------")
+        print("----------------------------------------------------------------------")
         print(f"  OPTION {plan['option']}: {plan['split_architecture']}")
         print(f"  Objective: {plan['objective_value']:.2f} | Solved TSS: {plan['total_tss']:.1f} | Axial Load: {plan['total_axial_load']:.1f}")
-        print(f"----------------------------------------------------------------------")
+        print("----------------------------------------------------------------------")
 
         # Track metrics
         tot_dur = 0.0
@@ -439,7 +439,7 @@ def run_hybrid_athlete_demo():
         z12_pct = ((z_durs[1] + z_durs[2]) / tot_endur_z * 100) if tot_endur_z > 0 else 0.0
         z45_pct = ((z_durs[4] + z_durs[5]) / tot_endur_z * 100) if tot_endur_z > 0 else 0.0
 
-        print(f"\n  Plan Balance Verification:")
+        print("\n  Plan Balance Verification:")
         print(f"  * 4-Sport TSS: Swim {sport_tss.get('Swim',0):.1f} | Bike {sport_tss.get('Bike',0):.1f} | Run {sport_tss.get('Run',0):.1f} | Strength {sport_tss.get('Strength',0):.1f} (Target: 100/260/198/52)")
         print(f"  * Resistance Sets: Anterior {muscle_sets['Anterior_Chain']} | Posterior {muscle_sets['Posterior_Chain']} | Push {muscle_sets['Push']} | Pull {muscle_sets['Pull']} (Target: 10 each)")
         print(f"  * Barbell Share: {bb_share:.1f}% >= 60.0% min (Barbell: {tot_bb_sets} sets, Dumbbell: {tot_db_sets} sets)")
@@ -466,7 +466,7 @@ def run_hybrid_athlete_demo():
     action_green = mpc.evaluate_tier1_hybrid_action(alpha_green, sample_squat)
     action_red = mpc.evaluate_tier1_hybrid_action(alpha_red, sample_squat)
 
-    print(f"1. Tier 1 Daily Auto-Regulation:")
+    print("1. Tier 1 Daily Auto-Regulation:")
     print(f"   - Green Readiness (alpha={alpha_green:.2f}): Status={action_green['status']} -> {action_green['reason']}")
     print(f"   - Red Suppression (alpha={alpha_red:.2f}): Status={action_red['status']} -> {action_red['reason']}")
 
@@ -478,13 +478,13 @@ def run_hybrid_athlete_demo():
         e1rm_prev=e1rm_init, p_prev=p_init,
         weight_lifted=265.0, reps_completed=5, logged_rir=2.0
     )
-    print(f"\n2. Tier 2 Dynamic e1RM Kalman Filter (Squat):")
+    print("\n2. Tier 2 Dynamic e1RM Kalman Filter (Squat):")
     print(f"   - Prior e1RM: {e1rm_init:.1f} lb (Var: {p_init:.1f})")
     print(f"   - Logged Session: 265 lb x 5 reps @ 2 RIR -> Raw Measurement: {z_meas:.1f} lb")
     print(f"   - Posterior e1RM: {e1rm_updated:.1f} lb (Updated Var: {p_updated:.2f})")
 
     # Tier 3 Mesocycle Wave Alignment ( Texas Method undulation with 3:1 step cycle)
-    print(f"\n3. Tier 3 Mesocycle Wave Alignment (3:1 Triathlon & Undulating Barbell Progression):")
+    print("\n3. Tier 3 Mesocycle Wave Alignment (3:1 Triathlon & Undulating Barbell Progression):")
     for wk in range(1, 5):
         cfg_wk = mpc.configure_hybrid_mesocycle_phase(phase_name=f"Mesocycle Week {wk}", week_in_cycle=wk)
         wave_desc = (

@@ -9,9 +9,8 @@ directly from this configuration file.
 """
 
 import os
-from typing import Dict, List, Optional, Any, Union
 from dataclasses import asdict, dataclass, field, fields, replace
-import numpy as np
+from typing import Any, Dict, List, Optional, Union
 
 from triplan.model.phase import Phase
 from triplan.physiology.load_model import ANS_WEIGHTS, ZONES7
@@ -272,7 +271,7 @@ class AthleteProfile:
             raise ValueError("Invalid AthleteProfile:" + sep + sep.join(errors))
 
     def validation_errors(self) -> List[str]:
-        from triplan.solver.safety_constraints import DEFAULT_RELAXATION_ORDER, _APPEND, _PREPEND
+        from triplan.solver.safety_constraints import _APPEND, _PREPEND, DEFAULT_RELAXATION_ORDER
 
         e: List[str] = []
         days7 = {"daily_time_caps": self.daily_time_caps, "two_session_windows": self.two_session_windows,
@@ -388,7 +387,6 @@ class AthleteProfile:
     def to_mesocycle_config(self, phase_name: Union[Phase, str] = Phase.BASE, tss_target: Optional[float] = None):
         """Constructs a MesoCycleTargetsAndConstraints tailored to this profile for a ``Phase`` (or a label that
         ``Phase.parse`` resolves; unknown labels raise, TASK-023)."""
-        from triplan.model.candidates import MesoCycleTargetsAndConstraints
         from triplan.control.mpc import ClosedLoopMPCController
         phase = Phase.parse(phase_name)
         target_tss = tss_target or self.base_weekly_tss
@@ -621,6 +619,7 @@ class AthleteProfile:
 # YAML PERSISTENCE (TASK-010): config/athlete_profile.yaml is the athlete's source of truth
 # -----------------------------------------------------------------------------
 from triplan.paths import CONFIG_DIR as _CONFIG_DIR
+
 PROFILE_PATH = str(_CONFIG_DIR / "athlete_profile.yaml")
 
 

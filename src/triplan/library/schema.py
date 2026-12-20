@@ -174,7 +174,7 @@ class Workout(BaseModel):
                                   ("Push", self.sets_push), ("Pull", self.sets_pull)) if v > 0}
 
     @model_validator(mode="after")
-    def _check(self) -> "Workout":
+    def _check(self) -> Workout:
         zsum = sum(self.zones7)
         if abs(zsum - self.duration_min) > ZONE_SUM_TOLERANCE_MIN:
             raise ValueError(f"{self.code}: zone minutes sum {zsum:.2f} != duration {self.duration_min:.2f} (+-1 min)")

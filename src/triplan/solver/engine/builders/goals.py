@@ -11,7 +11,7 @@ from typing import Dict
 
 import numpy as np
 
-from triplan.solver.engine.config import SPORTS, ZONES
+from triplan.solver.engine.config import ZONES
 from triplan.solver.engine.context import BuildContext
 
 HYBRID_DEV_UB = 1e4  # deviation upper bound the hybrid engine shipped with

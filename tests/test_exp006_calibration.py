@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import json
+import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
-import sys
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -20,6 +20,7 @@ from exp006_load_calibration import (  # noqa: E402
     analyze_run_strain_beta,
     analyze_zone_midpoints,
 )
+
 from triplan.io.fit_ingest import ParsedActivity  # noqa: E402
 
 

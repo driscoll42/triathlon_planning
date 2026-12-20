@@ -8,13 +8,13 @@ of ``triplan.io.fit_ingest`` without altering any ingestion invariants.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
-from dataclasses import asdict, dataclass, field
-from datetime import date, datetime, timedelta
 import json
-from pathlib import Path
 import re
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from collections import defaultdict
+from dataclasses import asdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import fitparse
 import numpy as np
@@ -23,9 +23,7 @@ import pandas as pd
 from triplan.control.actuals import ActualsStore
 from triplan.control.mpc import ClosedLoopMPCController
 from triplan.io.fit_ingest import (
-    ParsedActivity,
     _safe_float,
-    compute_normalized_power,
     deduplicate_activities,
     is_dev_field,
     parse_fit_file,
@@ -849,7 +847,7 @@ def build_review_brief(
 
     diags_by_sport: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     daily_totals = defaultdict(lambda: {"tss": 0.0, "mech_strain": 0.0, "ans_cost": 0.0})
-    endurance_zones: Dict[str, float] = {z: 0.0 for z in ZONES7}
+    endurance_zones: Dict[str, float] = dict.fromkeys(ZONES7, 0.0)
     sport_totals: Dict[str, Dict[str, float]] = defaultdict(
         lambda: {"sessions": 0, "duration_min": 0.0, "tss": 0.0, "mech_strain": 0.0, "ans_cost": 0.0}
     )

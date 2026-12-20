@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import math
 from collections import Counter
 from contextlib import redirect_stdout
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
-import json
 from io import StringIO
 from itertools import combinations
-import math
 from random import Random
 from time import perf_counter
 
@@ -23,12 +23,12 @@ from triplan.model.candidates import CandidateWorkout
 from triplan.model.phase import Phase
 from triplan.perf.season_validation import OK_STATUSES, check_week
 from triplan.physiology.state import ALPHA_ACUTE, ALPHA_CHRONIC, ALPHA_CTL, ALPHA_ODI_FAST, AthletePhysiologicalState
-from triplan.solver.engine.model import INF
 from triplan.solver.engine import session_quality as quality
 from triplan.solver.engine.builders.session_structure import order_day
 from triplan.solver.engine.carry_in import DayLoad
 from triplan.solver.engine.config import WeekConfig, meso_options, normalize_meso_config
 from triplan.solver.engine.engine import UnifiedWeekEngine
+from triplan.solver.engine.model import INF
 from triplan.solver.safety_constraints import classify_workouts, run_minutes, run_strain
 
 
@@ -544,11 +544,12 @@ def run(experiment, manifest, repeats):
     """Regenerate the offline season matrix and evaluate its eligible build weeks."""
     if experiment != "EXP-012" or type(repeats) is not int or repeats < 1:
         raise ValueError("EXP-012 requires at least one repeat")
+    from highspy import Highs
+
     from triplan.control.season import generate_closed_loop_season_schedule
     from triplan.library.candidates import build_default_candidate_library
     from triplan.perf.season_validation import DISTANCES, build_profile
     from triplan.solver.highs_runtime import process_threads
-    from highspy import Highs
 
     timeout = float(manifest.get("exp012", {}).get("timeout_s", 3.5))
     if not math.isfinite(timeout) or timeout <= 0:

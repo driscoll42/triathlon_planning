@@ -261,7 +261,7 @@ class WeekModel:
         return goal
 
     # ------------------------------------------------------------------ build
-    def build(self, h: "highspy.Highs") -> None:
+    def build(self, h: highspy.Highs) -> None:
         """Push all buffered columns and rows into ``h`` with one ``addCols`` and one ``addRows``."""
         n, m = self.num_cols, self.num_rows
         if n:
@@ -291,7 +291,7 @@ class WeekModel:
         )
 
 
-def add_row_to_highs(h: "highspy.Highs", coeffs: Mapping[int, float], lb: float, ub: float,
+def add_row_to_highs(h: highspy.Highs, coeffs: Mapping[int, float], lb: float, ub: float,
                      tol: float = 1e-9) -> None:
     """Add one row directly to a built model (Top-K cuts). Zero entries are dropped."""
     items = sorted((c, v) for c, v in coeffs.items() if abs(v) > tol)

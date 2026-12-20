@@ -3,6 +3,9 @@ import math
 
 import pytest
 
+from tests.test_carry_in import _codes, _day0_cfg, _solve
+from tests.test_safety_constraints import wk
+from tests.test_season_validation import rec
 from triplan.control.carry import GLOBAL_ODI_MAX, MASTERS_ODI_MAX, load_state_for_week, odi_eps_floor
 from triplan.control.mpc import ClosedLoopMPCController
 from triplan.model.candidates import MesoCycleTargetsAndConstraints
@@ -10,10 +13,6 @@ from triplan.perf import season_validation as sv
 from triplan.physiology import state as st
 from triplan.solver.engine.carry_in import LoadState, WeekCarryIn
 from triplan.solver.scheduler import TriathlonMILPScheduler
-
-from tests.test_carry_in import DAY0_ONLY, _codes, _day0_cfg, _solve
-from tests.test_safety_constraints import wk
-from tests.test_season_validation import rec
 
 
 def _state(fast, slow, **kw):

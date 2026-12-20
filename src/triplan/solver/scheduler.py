@@ -22,10 +22,15 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.solver.engine.config import (
-    DAYS, SPORTS, WEEKDAYS, WEEKENDS, ZONES, meso_options, normalize_meso_config,
+    DAYS,
+    SPORTS,
+    WEEKDAYS,
+    WEEKENDS,
+    ZONES,
+    meso_options,
+    normalize_meso_config,
 )
 from triplan.solver.engine.engine import UnifiedWeekEngine
-
 
 # =============================================================================
 # 3. MILP OPTIMIZATION ENGINE (HiGHS) -- thin facade over the unified week engine (ADR-017)

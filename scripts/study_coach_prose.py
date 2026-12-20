@@ -1,11 +1,11 @@
 """EXP-023 offline only. No user prompts, ledger, planner actions or cloud fallback."""
 import argparse
-from dataclasses import asdict
-from datetime import datetime, timezone
 import json
+from dataclasses import asdict
+from datetime import UTC, datetime
 from random import SystemRandom
 from time import perf_counter
-from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from triplan.control.coach_ledger import PlannedSession, ReconciliationRow, SessionOutcome
 from triplan.control.coach_notes import session_notes
@@ -61,7 +61,7 @@ def baseline(s, extra):
     if prior := extra.get("previous"):
         prev = PlannedSession("previous", prior["date"], s.sport, s.code, s.duration_min, s.description)
         outcome = SessionOutcome(prev.session_id, prev.local_date, "UTC",
-                                 datetime(2026, 12, 13, tzinfo=timezone.utc),
+                                 datetime(2026, 12, 13, tzinfo=UTC),
                                  effort=prior["corrected_effort"], status=prior["status"])
         rows.append(ReconciliationRow(prev, (), prior["status"], outcome=outcome))
     note = session_notes(row, rows, False)

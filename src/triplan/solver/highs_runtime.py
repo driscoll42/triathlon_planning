@@ -54,7 +54,7 @@ def process_threads() -> Optional[int]:
     return _process_threads
 
 
-def apply_threads(h: "highspy.Highs", requested: Optional[int] = None) -> int:
+def apply_threads(h: highspy.Highs, requested: Optional[int] = None) -> int:
     """Set ``threads`` on ``h`` to the single process-wide value and return it."""
     global _process_threads
     with _lock:
@@ -105,7 +105,7 @@ _STATUS_NAMES = {
 @dataclass
 class SolveResult:
     status: str                       # e.g. OPTIMAL, TIME_LIMIT_FEASIBLE, TIME_LIMIT_NO_SOLUTION, INFEASIBLE, ERROR
-    model_status: "highspy.HighsModelStatus"
+    model_status: highspy.HighsModelStatus
     has_solution: bool                # True only when HiGHS holds a feasible primal solution
     objective: Optional[float] = None
     mip_gap: Optional[float] = None   # Relative MIP gap; 0.0 at proven optimality, None if unavailable
@@ -116,7 +116,7 @@ class SolveResult:
         return self.status == "OPTIMAL"
 
 
-def run_and_check(h: "highspy.Highs") -> SolveResult:
+def run_and_check(h: highspy.Highs) -> SolveResult:
     """Run ``h`` and return a validated SolveResult (never trust ``col_value`` without this)."""
     run_status = h.run()
     ms = h.getModelStatus()

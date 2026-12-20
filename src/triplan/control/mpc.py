@@ -1,10 +1,11 @@
 """Three-tier closed-loop MPC controller (Tier 1 readiness, Tier 2 recalibration, Tier 3 mesocycle)."""
 
-from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple, Any, Union
-import numpy as np
 import copy
 import logging
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+import numpy as np
 
 from triplan.control.actuals import ActualsStore
 from triplan.io.garmin_wellness import WellnessSnapshot, compute_wellness_snapshot

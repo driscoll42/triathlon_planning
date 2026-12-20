@@ -9,7 +9,6 @@ from __future__ import annotations
 import numpy as np
 
 from triplan.solver.engine.context import BuildContext
-from triplan.solver.engine.model import INF
 from triplan.solver.safety_constraints import Tier1Registry, add_tier0_safety, add_tier1_targets
 
 

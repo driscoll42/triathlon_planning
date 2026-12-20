@@ -5,7 +5,6 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-
 from triplan.model.candidates import CandidateWorkout
 
 logger = logging.getLogger(__name__)

@@ -6,10 +6,9 @@ from typing import Any, Callable, Dict, Optional, Sequence
 
 import numpy as np
 
-from triplan.solver.engine.config import EngineOptions, WEEKDAYS, WEEKENDS, WeekConfig, WorkoutTable
+from triplan.solver.engine.config import WEEKDAYS, WEEKENDS, EngineOptions, WeekConfig, WorkoutTable
 from triplan.solver.engine.context import BuildContext
 from triplan.solver.engine.model import INF
-
 
 # ----------------------------------------------------------------------------- unary gating
 

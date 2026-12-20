@@ -10,18 +10,15 @@ import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
-import pandas as pd
-import numpy as np
 
-from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
-from triplan.solver.scheduler import TriathlonMILPScheduler
 from triplan.control.mpc import ClosedLoopMPCController
-from triplan.physiology.state import AthletePhysiologicalState
 from triplan.library.candidates import build_default_candidate_library, build_hybrid_candidate_library
-from triplan.solver.hybrid import HybridAthleteMILPOptimizer
-from triplan.control.season import format_plan_to_dataframe
 from triplan.library.loader import load_candidates
+from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.model.classes import triVariables as triv
+from triplan.physiology.state import AthletePhysiologicalState
+from triplan.solver.hybrid import HybridAthleteMILPOptimizer
+from triplan.solver.scheduler import TriathlonMILPScheduler
 
 
 def print_header(title: str):
@@ -261,7 +258,7 @@ def _scenario_9() -> dict:
     mpc = ClosedLoopMPCController()
     # Look up by code: index 6 is BIKE_AE2_Z2 (easy), which silently tested the wrong session (TASK-008)
     wkt_hard = next(w for w in default_lib if w.code == "BIKE_ME3_OU")  # 60m, 68 TSS, 245 ANS, Hard
-    
+
     # Athlete wakes up with acute illness: RMSSD drops to 18 (baseline 60), sleep 4.5h, soreness 7/10
     s_sick = mpc.calculate_morning_readiness(18.0, 60.0, 4.5, 7.0)
     tier1_sick = mpc.evaluate_tier1_daily_action(s_sick, wkt_hard)

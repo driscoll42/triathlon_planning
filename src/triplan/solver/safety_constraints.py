@@ -93,7 +93,7 @@ class SafetyLimits:
     long_run_abs_cap_min: Optional[float] = None         # RESOLVED per-week cap (resolve_long_run_cap); None = off
 
     @classmethod
-    def from_config(cls, cfg: Any) -> "SafetyLimits":
+    def from_config(cls, cfg: Any) -> SafetyLimits:
         d = cls()
         return cls(
             weekday_single_workout_cap=cfg_get(cfg, "weekday_single_workout_cap", default=None),
@@ -551,7 +551,7 @@ def add_tier1_targets(reg: Tier1Registry, workouts: Sequence[Any], cfg: Any, set
     for sport, (f_min, f_max) in bounds.items():
         sd_cols = [sport_day(sport, d) for d in DAYS] if sport_day is not None else [None]
         if all(c is not None for c in sd_cols):
-            real = {c: 1.0 for c in sd_cols}
+            real = dict.fromkeys(sd_cols, 1.0)
         elif s_fn is not None:
             real = {s_fn(i): 1.0 for i, w in enumerate(workouts) if w.sport == sport}
         else:
@@ -727,9 +727,9 @@ class LexState:
     tier1_penalty: float = 0.0
 
 
-def lexicographic_solve(h: "highspy.Highs", tier1_costs: Dict[int, float], state: LexState,
+def lexicographic_solve(h: highspy.Highs, tier1_costs: Dict[int, float], state: LexState,
                         tier2_gap: Optional[float] = None, *,
-                        phase_a_factory: Optional[Callable[[], "highspy.Highs"]] = None,
+                        phase_a_factory: Optional[Callable[[], highspy.Highs]] = None,
                         run_bounds: Optional[Tuple[int, int]] = None,
                         run_share_model: Optional[RunShareModel] = None,
                         run_slack_cols: Optional[Sequence[int]] = None,

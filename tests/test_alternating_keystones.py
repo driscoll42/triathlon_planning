@@ -2,8 +2,16 @@
 import pytest
 
 from triplan.control.periodization import (
-    KEYSTONE_RIDE_LADDER, KEYSTONE_RUN_LADDER, apply_keystone_run_support, apply_keystone_week, build_season_matrix,
-    keystone_kind, keystone_ride_minutes, keystone_ride_rungs, keystone_run_minutes, progression_guard_bounds,
+    KEYSTONE_RIDE_LADDER,
+    KEYSTONE_RUN_LADDER,
+    apply_keystone_run_support,
+    apply_keystone_week,
+    build_season_matrix,
+    keystone_kind,
+    keystone_ride_minutes,
+    keystone_ride_rungs,
+    keystone_run_minutes,
+    progression_guard_bounds,
 )
 
 BIG_CAPS = [90.0, 120.0, 90.0, 120.0, 90.0, 300.0, 240.0]

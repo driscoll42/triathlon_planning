@@ -111,7 +111,7 @@ def season_infeasibility_report(summary: pd.DataFrame, profile: Any, distance: s
     if summary is None or summary.empty:
         return msgs
 
-    by_msg: "OrderedDict[str, List[int]]" = OrderedDict()
+    by_msg: OrderedDict[str, List[int]] = OrderedDict()
     for _, r in summary.iterrows():
         for part in re.split(r"; (?=[A-Z])", str(r.get("Relaxations") or "")):
             if part.strip():

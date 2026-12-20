@@ -101,7 +101,7 @@ class ParsedActivity:
     avg_cadence: Optional[float] = None
     efficiency_factor: Optional[float] = None
     decoupling_pct: Optional[float] = None
-    zones7_min: Dict[str, float] = field(default_factory=lambda: {z: 0.0 for z in ZONES7})
+    zones7_min: Dict[str, float] = field(default_factory=lambda: dict.fromkeys(ZONES7, 0.0))
 
     # Run / Stryd Model 17 fields
     is_treadmill: bool = False
@@ -476,7 +476,7 @@ def _parse_fit_object(
                 dur_for_tss = act.duration_sec if act.duration_sec > 0 else float(sum(dts))
                 act.tss = float((dur_for_tss / 3600.0) * (if_val ** 2) * 100.0)
 
-            zones_sec: Dict[str, float] = {z: 0.0 for z in ZONES7}
+            zones_sec: Dict[str, float] = dict.fromkeys(ZONES7, 0.0)
             for p, dt in zip(power_samples, dts):
                 if p is not None:
                     z = classify_power_zone(p, cp, act.sport)

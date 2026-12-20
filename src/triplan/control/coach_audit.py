@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 import csv
-from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
-from pathlib import Path
 import platform
 import subprocess
 import sys
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import highspy
@@ -41,7 +40,7 @@ def utc_instant(value):
     instant = datetime.fromisoformat(value)
     if instant.utcoffset() is None:
         raise ValueError("Replay instants require a UTC offset")
-    return instant.astimezone(timezone.utc)
+    return instant.astimezone(UTC)
 
 
 def snapshot(records, as_of):
@@ -98,7 +97,7 @@ def _fit_records(paths, digests, zone, workers):
         instant = activity.start_time
         if instant is not None and instant.tzinfo is None:
             # FIT timestamp, unlike local_timestamp, represents UTC.
-            instant = instant.replace(tzinfo=timezone.utc)
+            instant = instant.replace(tzinfo=UTC)
         day = instant.astimezone(iana_zone).date().isoformat() if instant else None
         provenance = None
         if activity.has_stryd_power:
@@ -107,7 +106,7 @@ def _fit_records(paths, digests, zone, workers):
             provenance = "indoor_cycling"
         yield _record(
             "fit", _relative(activity.file_path), zone, day, activity.sport,
-            observed_at=instant.astimezone(timezone.utc).isoformat() if instant else None,
+            observed_at=instant.astimezone(UTC).isoformat() if instant else None,
             device_name=activity.device_name, device_provenance=provenance,
             has_stryd_power=activity.has_stryd_power, sub_sport=activity.sub_sport,
             avg_power=activity.avg_power, avg_hr=activity.avg_hr,

@@ -6,10 +6,10 @@ import pytest
 
 from triplan.library import build as lb
 from triplan.library.loader import load_library
+from triplan.model.classes import triVariables
 from triplan.physiology import load_model as lm
 from triplan.physiology import state as st
 from triplan.physiology.athlete_profile import CHARTER_MAX_48H_ANS_COST, CURRENT_ATHLETE
-from triplan.model.classes import triVariables
 
 
 # ---------------------------------------------------------------------------------------------------------------- ANS
@@ -88,10 +88,10 @@ def test_strength_tss_is_10_to_20_per_hour():
 
 # -------------------------------------------------------------------------------------------------- Banister decay
 def test_exact_banister_alphas():
-    assert st.ALPHA_CTL == pytest.approx(1.0 - math.exp(-1.0 / 42.0), rel=1e-12)
-    assert st.ALPHA_ATL == pytest.approx(1.0 - math.exp(-1.0 / 7.0), rel=1e-12)
-    assert st.ALPHA_ACUTE == pytest.approx(2.0 / 8.0)        # running ACWR keeps the published 2/(N+1) EWMA convention
-    assert st.ALPHA_CHRONIC == pytest.approx(2.0 / 29.0)
+    assert pytest.approx(1.0 - math.exp(-1.0 / 42.0), rel=1e-12) == st.ALPHA_CTL
+    assert pytest.approx(1.0 - math.exp(-1.0 / 7.0), rel=1e-12) == st.ALPHA_ATL
+    assert pytest.approx(2.0 / 8.0) == st.ALPHA_ACUTE        # running ACWR keeps the published 2/(N+1) EWMA convention
+    assert pytest.approx(2.0 / 29.0) == st.ALPHA_CHRONIC
 
 
 def test_42_days_of_100_tss_gives_ctl_63_not_86():

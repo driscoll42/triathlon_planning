@@ -327,8 +327,9 @@ def evaluate_plan_with_original_score(wkt_codes: list, raw_df: pd.DataFrame, tar
     Evaluates a plan (list of workout codes) using the original calculate_plan_score
     function and triVariables from classes.py.
     """
-    from triplan.model.classes import triVariables as triv, workout
     from triplan.library.util import calculate_plan_score
+    from triplan.model.classes import triVariables as triv
+    from triplan.model.classes import workout
 
     chosen = raw_df[raw_df["Code"].isin(wkt_codes)]
     wkt = workout()

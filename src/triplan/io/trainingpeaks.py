@@ -10,13 +10,13 @@ the private REST API.
 import argparse
 import json
 import logging
-import os
 import math
+import os
 import random
 import re
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -216,7 +216,7 @@ def fetch_8020_workouts(
 
         if not fetched and local_cache_file and os.path.exists(local_cache_file):
             logger.info("Loading workout library from local file: %s", local_cache_file)
-            with open(local_cache_file, "r", encoding="utf-8") as f:
+            with open(local_cache_file, encoding="utf-8") as f:
                 html_content = f.read()
 
         if not html_content:
@@ -1623,7 +1623,7 @@ def main() -> None:
         if existing_item:
             item_id = existing_item.get("exerciseLibraryItemId")
             curr_metric = (existing_item.get("structure") or {}).get("primaryIntensityMetric")
-            
+
             # If already matches target metric and not forced, skip
             if curr_metric == target_intensity_metric and not args.force:
                 if not tqdm:

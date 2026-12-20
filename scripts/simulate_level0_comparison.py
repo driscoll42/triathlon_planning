@@ -6,16 +6,11 @@ Starting from 0 (CTL=0, ATL=0, M(0)=0, C(0)=0).
 
 
 import pandas as pd
-import numpy as np
 
-from triplan.physiology.athlete_profile import AthleteProfile
-from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
-from triplan.solver.scheduler import TriathlonMILPScheduler
-from triplan.control.mpc import ClosedLoopMPCController
-from triplan.physiology.state import ALPHA_ODI_FAST, AthletePhysiologicalState, alpha_odi_slow
-from triplan.library.candidates import build_default_candidate_library
 from triplan.control.season import generate_closed_loop_season_schedule
 from triplan.paths import training_plan_path
+from triplan.physiology.athlete_profile import AthleteProfile
+from triplan.physiology.state import ALPHA_ODI_FAST, alpha_odi_slow
 
 # Column names of the daily frame from triplan.control.season.format_plan_to_dataframe
 COL_WEEK = 'Week'

@@ -6,7 +6,7 @@ import pytest
 from pandera.errors import SchemaErrors
 from pydantic import ValidationError
 
-from triplan.library.loader import LIBRARY_PATH, legacy_frame, load_candidates, load_library, select
+from triplan.library.loader import legacy_frame, load_candidates, load_library, select
 from triplan.library.schema import WORKOUT_COLUMNS, Workout, validate_table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,8 +34,8 @@ def test_stale_duplicate_sources_are_gone():
 
 
 def test_solve_time_inference_is_deleted():
-    from triplan.solver import scheduler, hybrid
     from triplan.control import mpc
+    from triplan.solver import hybrid, scheduler
 
     for mod in (scheduler, hybrid, mpc):
         assert not hasattr(mod, "enrich_workouts_from_df")
@@ -103,8 +103,9 @@ def test_parse_mile_prescription(desc, expected):
 
 def test_long_run_duration_follows_athlete_easy_pace():
     from dataclasses import replace
-    from triplan.physiology.athlete_profile import CURRENT_ATHLETE
+
     from triplan.library.build import run_zone_paces
+    from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 
     def rl1(profile):
         return load_library(profile=profile).set_index("code").loc["RL1"]
@@ -120,8 +121,9 @@ def test_long_run_duration_follows_athlete_easy_pace():
 
 def test_swims_are_distance_prescribed_and_follow_css():
     from dataclasses import replace
-    from triplan.physiology.athlete_profile import CURRENT_ATHLETE
+
     from triplan.library.build import SWIM_ZONE_CSS_MULT, css_units_per_min
+    from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 
     swims = load_library()
     swims = swims[(swims["sport"] == "Swim") & (swims["provenance"] == "8020_library")]
@@ -146,6 +148,7 @@ def test_normalized_power_follows_current_cp(lib):
 
 def test_profile_is_immutable_and_cp_retest_returns_new_profile():
     import dataclasses
+
     from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 
     with pytest.raises(dataclasses.FrozenInstanceError):
@@ -235,6 +238,7 @@ def test_profile_yaml_is_the_validated_source():
 
 def test_profile_yaml_requires_every_field(tmp_path):
     import yaml
+
     from triplan.physiology.athlete_profile import PROFILE_PATH, load_athlete_profile
 
     data = yaml.safe_load(open(PROFILE_PATH, encoding="utf-8"))

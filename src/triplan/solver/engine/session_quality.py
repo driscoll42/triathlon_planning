@@ -48,7 +48,7 @@ DEFAULT_ZONE_WEIGHTS = (0.0, 0.0, 1.0 / 6.0, 1.0 / 3.0, 2.0 / 3.0, 1.0, 1.0)
 
 
 def _per_sport(default: float, **over: float) -> Dict[str, float]:
-    d = {s: default for s in ENDURANCE_SPORTS}
+    d = dict.fromkeys(ENDURANCE_SPORTS, default)
     d.update(over)
     return d
 
@@ -62,7 +62,7 @@ class SessionQualityParams:
     long_min: Dict[str, float] = field(default_factory=lambda: _per_sport(1e9, Run=70.0, Bike=120.0))
 
     @classmethod
-    def from_config(cls, cfg: Any) -> "SessionQualityParams":
+    def from_config(cls, cfg: Any) -> SessionQualityParams:
         """``cfg`` is a ``WeekConfig`` (or anything with ``.get``); key ``session_quality`` overrides."""
         p = cls()
         over = cfg.get("session_quality", default=None) if cfg is not None else None

@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor
-from datetime import date, datetime, timedelta, timezone
-from hashlib import sha256
 import json
 import math
-from pathlib import Path
 import sqlite3
 import time
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, date, datetime, timedelta
+from hashlib import sha256
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from triplan.control.actuals import CompletedActivity
@@ -141,7 +141,7 @@ def _fit(path, parsed, digest, root, zone, now):
         return None
     start = parsed.start_time
     if start.tzinfo is None:
-        start = start.replace(tzinfo=timezone.utc)
+        start = start.replace(tzinfo=UTC)
     if start > now:
         return None
     activity = CompletedActivity.from_parsed_activity(parsed, activity_id=digest)
@@ -224,7 +224,7 @@ def import_history(ledger, root=DATA_DIR, timezone_name="America/Chicago", *, ap
     """Preview or commit changed records and their checkpoint in one ledger transaction."""
     root = Path(root)
     zone = ZoneInfo(timezone_name)
-    started = _utc(now or datetime.now(timezone.utc))
+    started = _utc(now or datetime.now(UTC))
     if workers < 1:
         raise ValueError("Use at least one worker")
     previous, sync = _latest(ledger, started)
@@ -248,7 +248,7 @@ def import_history(ledger, root=DATA_DIR, timezone_name="America/Chicago", *, ap
     _scan_fit(root, rows, zone, started, sources["fit"], workers, nonactivities)
     _coverage(rows, sources)
     changed = [(key, row) for key, row in rows.items() if key not in previous or previous[key]["payload"] != row]
-    finished = _utc(now or datetime.now(timezone.utc))
+    finished = _utc(now or datetime.now(UTC))
     payload = {"sources": sources, "timezone": zone.key, "checked_at": _stamp(finished),
                "nonactivities": sorted(nonactivities)}
     last = sync.get("available_at")
@@ -298,7 +298,7 @@ def _daily_loop(ledger, args):
 def execute(args):
     ledger = CoachLedger(args.ledger)
     if args.cmd == "history-status":
-        return history_status(ledger, datetime.now(timezone.utc))
+        return history_status(ledger, datetime.now(UTC))
     if args.cmd == "sync-history" and args.daily:
         return _daily_loop(ledger, args)
     apply = args.apply if args.cmd == "import-history" else not args.dry_run

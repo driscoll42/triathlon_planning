@@ -1,7 +1,7 @@
 """CURRENT_ATHLETE (ADR-012) profile contract and non-fallback solve checks (TASK-008)."""
 import pytest
 
-from triplan.physiology.athlete_profile import AthleteProfile, CURRENT_ATHLETE
+from triplan.physiology.athlete_profile import CURRENT_ATHLETE, AthleteProfile
 
 
 def test_two_point_cp_formula():

@@ -1,7 +1,7 @@
 """EXP-024. Trace every solver phase, including structural probes before the final solve."""
-from concurrent.futures import ProcessPoolExecutor
 import json
 import os
+from concurrent.futures import ProcessPoolExecutor
 from unittest.mock import patch
 
 from triplan.paths import DATA_DIR

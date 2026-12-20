@@ -1,16 +1,15 @@
 """TASK-023 (ADR-036): TTE progression goal, multi-week variety penalty and their carry-in hand-off."""
 import pytest
 
+from tests.test_safety_constraints import cfg, wk
 from triplan.control.carry import VARIETY_MEMORY_WEEKS, next_week_carry_in, week_key_codes, week_tte_min
 from triplan.model.candidates import MesoCycleTargetsAndConstraints
 from triplan.physiology.state import AthletePhysiologicalState
+from triplan.solver.engine import session_quality as sq
 from triplan.solver.engine.carry_in import WeekCarryIn
 from triplan.solver.engine.variety import recency_weights, variety_vector
-from triplan.solver.engine import session_quality as sq
 from triplan.solver.pruning import prune_dominated_candidates
 from triplan.solver.scheduler import TriathlonMILPScheduler
-
-from tests.test_safety_constraints import cfg, wk
 
 ONE_DAY = [120.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 

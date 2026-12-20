@@ -1,16 +1,15 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from triplan.control.actuals import CompletedActivity
 from triplan.control.coach import build_report, render
-from triplan.control.coach_ledger import CoachLedger, CheckIn, SessionOutcome
+from triplan.control.coach_ledger import CheckIn, CoachLedger, SessionOutcome
 from triplan.control.coach_review import trends
-
 
 ZONE = "America/Chicago"
 # Late Monday in Chicago and Tuesday UTC.
-NOW = datetime(2026, 12, 22, 4, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 22, 4, tzinfo=UTC)
 
 
 def test_week_boundary_missing_upload_and_plan_provenance(tmp_path):

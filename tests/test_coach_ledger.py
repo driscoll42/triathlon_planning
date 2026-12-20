@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,10 +12,9 @@ from triplan.control.coach_ledger import (
     read_plan_csv,
 )
 
-
 DAY = "2026-11-01"
 ZONE = "America/Chicago"
-BASE = datetime(2026, 11, 1, tzinfo=timezone.utc)
+BASE = datetime(2026, 11, 1, tzinfo=UTC)
 AFTER = BASE + timedelta(hours=22)
 
 

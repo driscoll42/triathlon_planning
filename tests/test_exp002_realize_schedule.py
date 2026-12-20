@@ -6,8 +6,6 @@ import contextlib
 import io
 from dataclasses import replace
 
-import numpy as np
-
 from triplan.control.season import WeekRecord, generate_closed_loop_season_schedule
 from triplan.library.candidates import build_default_candidate_library
 from triplan.perf.season_validation import check_season

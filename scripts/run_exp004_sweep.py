@@ -100,7 +100,7 @@ def _compute_metrics(
     ) / max(nominal_dur, 1.0)
 
     # Sport duration L1 deviation (matches builders/goals.py _meso_rows)
-    sport_dur = {s: 0.0 for s in ("Swim", "Bike", "Run", "Strength")}
+    sport_dur = dict.fromkeys(("Swim", "Bike", "Run", "Strength"), 0.0)
     for w in selected:
         if w.sport == "Brick" and w.brick_run_minutes > 0:
             sport_dur["Run"] += float(w.brick_run_minutes)

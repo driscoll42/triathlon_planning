@@ -13,7 +13,6 @@ import math
 import os
 
 import numpy as np
-import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -22,7 +21,6 @@ import sys  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from triplan.library.loader import load_library  # noqa: E402
-from triplan.physiology import load_model as lm  # noqa: E402
 
 LEGACY_CAPS = {"charter": 700.0, "CURRENT_ATHLETE": 450.0}
 
@@ -47,7 +45,7 @@ def main() -> None:
               "default+hybrid": df.index[(df["lib_default"].astype(bool)) | (df["lib_hybrid"].astype(bool))].to_numpy(),
               "all": df.index.to_numpy()}
     rng = np.random.default_rng(a.seed)
-    print(f"adopted caps: charter 120, CURRENT_ATHLETE 55 (see ADR-034)")
+    print("adopted caps: charter 120, CURRENT_ATHLETE 55 (see ADR-034)")
     for name, pool in slices.items():
         k = rng.choice([2, 3, 4], a.n)
         s_t, s_s, s_o, s_n = (np.zeros(a.n) for _ in range(4))

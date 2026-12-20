@@ -1,10 +1,15 @@
 """TASK-046: attribute single-run weeks to the row that binds them (diagnosis only, no constraint changes)."""
 import pandas as pd
-import pytest
 
-from triplan.control.feasibility import (KEYSTONE_RUN_ROWS, SINGLE_RUN_ROWS, attribute_keystone_run_week,
-                                         attribute_single_run_week, run_session_count, season_infeasibility_report,
-                                         single_run_message)
+from triplan.control.feasibility import (
+    KEYSTONE_RUN_ROWS,
+    SINGLE_RUN_ROWS,
+    attribute_keystone_run_week,
+    attribute_single_run_week,
+    run_session_count,
+    season_infeasibility_report,
+    single_run_message,
+)
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE as P
 from triplan.solver.engine.carry_in import LoadState, WeekCarryIn
 from triplan.solver.scheduler import TriathlonMILPScheduler

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 import importlib.util
-from pathlib import Path
 import re
+from datetime import datetime
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest

@@ -7,8 +7,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from triplan.solver.engine.config import (DAYS, EngineOptions, MUSCLES, SPORTS, WeekConfig, WorkoutTable)
-from triplan.solver.engine.model import SoftGoal, WeekModel
+from triplan.solver.engine.config import DAYS, MUSCLES, SPORTS, EngineOptions, WeekConfig, WorkoutTable
+from triplan.solver.engine.model import WeekModel
 from triplan.solver.safety_constraints import ModelHooks, SafetyLimits, Tier1Registry, WorkoutSets
 
 
