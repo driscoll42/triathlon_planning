@@ -96,11 +96,14 @@ def test_empty_carry_in_is_exactly_the_isolated_model(default_library):
     from triplan.model.candidates import MesoCycleTargetsAndConstraints
     c = MesoCycleTargetsAndConstraints()
     ref = TriathlonMILPScheduler(default_library, c)
-    ref_plan = ref.solve_top_k_plans(1, 10.0)[0]
+    # TASK-086: an exact-equality test needs solves that run to optimality (~8 s on an idle core, so 10 s flipped under
+    # load); HiGHS stops at optimality, so the generous limit is free and a real timeout now fails loudly.
+    ref_plan = ref.solve_top_k_plans(1, 60.0)[0]
+    assert ref_plan["status"] == "OPTIMAL", ref_plan["status"]
     for carry in (WeekCarryIn(), WeekCarryIn(day_m1=DayLoad(), day_m2=DayLoad(), load=None)):
         assert not carry.is_active
         s = TriathlonMILPScheduler(default_library, c, carry_in=carry)
-        plan = s.solve_top_k_plans(1, 10.0)[0]
+        plan = s.solve_top_k_plans(1, 60.0)[0]
         assert plan["status"] == ref_plan["status"]
         assert plan["objective"] == pytest.approx(ref_plan["objective"], abs=1e-9)
         assert _codes(plan) == _codes(ref_plan)

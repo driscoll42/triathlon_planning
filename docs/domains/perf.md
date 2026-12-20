@@ -41,10 +41,19 @@ Run `python -m pytest -m slow -n 5 --dist load -rP` to include the captured diag
 
 Run `python scripts/study_ironman_taper.py` for [EXP-024](../experiments/EXP-024.md). It writes one private `data/exp024-*.json` file per season. Compare the solo and five concurrent controls with the longer-budget matrix. The trace observes solver results without changing them.
 
+### Test-suite reliability and CI (TASK-086, ADR-038)
+
+HiGHS `time_limit` is wall-clock, so a solve that needs 1.2 s of CPU can be cut by a 1.5 s limit when the host is busy. The default suite therefore sets `TRI_TIME_LIMIT_SCALE=2` (`highs_runtime.time_limit_scale`, applied in `UnifiedWeekEngine._new_solver`; unset in production, in benchmarks and in `-m slow`, so the `EXP-024` 3.5 s budgets are untouched). Tests that assert an exact plan or a binding row (`test_carry_in.py`, `test_single_run_diagnosis.py`) use budgets sized for proven optimality and assert `OPTIMAL`. xdist is capped at 12 workers (`--maxprocesses`) and the stress fixture's scenario pool at a quarter of the cores, because 32 workers plus an 11-process pool oversubscribed the CPU. fitparse's per-field `utcfromtimestamp` deprecation (about 29,000 warnings per run) is filtered by origin module in `pyproject.toml`.
+
+`.github/workflows/tests.yml` runs the default suite on ubuntu (Python 3.10 and 3.13) and windows (3.13) for pushes and PRs to `master`, and `-m slow` nightly or on demand. `data/` and `references/` are gitignored, so on a clean checkout `tests/conftest.py` turns a `FileNotFoundError` for a path under them into a skip that names the file (set `TRIPLAN_REQUIRE_DATA=1` to fail instead). Almost every solver test needs `data/workout_library.csv`, so green CI covers the pure-code tests only; run the full suite locally before merging solver changes. The production single-run diagnostic budget (`SINGLE_RUN_BUDGET_S = 1.0`, `control/feasibility.py`) is itself load-sensitive and is queued as follow-up work.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
 ## Registered Lineage (`perf`)
+
+### Active Architectural Decisions (`ADR`)
+- **`ADR-038` — Test-suite time-limit scale and absent-data skips:** Default pytest scales HiGHS time limits x2, caps xdist workers, sizes exactness budgets to OPTIMAL, skips absent data/.
 
 ### Active Operational Heuristics (`HEUR`)
 - **`HEUR-001` — Guard Against Python Multiprocessing Worker Deadlocks on Windows in Parallel HiGHS Workers:** Never pass unpicklable Highs objects to child workers; pass pure dicts/DataFrames and initialize Highs inside worker.
