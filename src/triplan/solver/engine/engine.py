@@ -35,7 +35,7 @@ from triplan.solver.engine.builders import (calendar, goals, intensity_structure
 from triplan.solver.engine.config import EngineOptions, WEEKENDS, WeekConfig, WorkoutTable
 from triplan.solver.engine.context import BuildContext
 from triplan.solver.engine.model import INF, WeekModel, add_row_to_highs
-from triplan.solver.highs_runtime import apply_threads
+from triplan.solver.highs_runtime import apply_threads, time_limit_scale
 from triplan.solver.pruning import (DominanceReport, filter_feasible_candidates, prune_8020_candidates,
                                   prune_dominated_candidates)
 from triplan.solver.safety_constraints import (
@@ -217,7 +217,7 @@ class UnifiedWeekEngine:
         h = highspy.Highs()
         h.setOptionValue(opt.quiet_option, False)
         if time_limit is not None and time_limit > 0:
-            h.setOptionValue("time_limit", float(time_limit))
+            h.setOptionValue("time_limit", float(time_limit) * time_limit_scale())
         h.changeObjectiveSense(highspy.ObjSense.kMinimize)
         ctx.model.build(h)
         spec = opt.legacy

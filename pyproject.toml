@@ -39,7 +39,14 @@ include = ["triplan*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra -n auto --dist loadscope -m \"not slow\""
+# --maxprocesses: one HiGHS thread per worker, but on a many-core box 32 workers + the stress pool oversubscribe the CPU and
+# starve wall-clock solver budgets (TASK-086); 12 keeps the default suite load-independent.
+addopts = "-ra -n auto --maxprocesses=12 --dist loadscope -m \"not slow\""
+filterwarnings = [
+    # fitparse (third party, unmaintained) calls datetime.utcfromtimestamp once per FIT field: ~29,000 warnings per run
+    # (TASK-086). Filtered by origin module only; our own code's DeprecationWarnings still show.
+    "ignore:datetime.datetime.utcfromtimestamp\\(\\) is deprecated:DeprecationWarning:fitparse.processors",
+]
 markers = [
     "slow: full multi-distance season matrix (TASK-027); run with -m slow or python -m triplan.perf.season_validation",
 ]

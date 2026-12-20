@@ -30,6 +30,21 @@ logger = logging.getLogger(__name__)
 DEFAULT_THREADS = 2  # Matches ADR-006 per-worker sizing; HiGHS branch-and-bound is largely serial.
 
 _lock = threading.Lock()
+
+
+def time_limit_scale() -> float:
+    """Multiplier applied to every caller-requested HiGHS ``time_limit`` (env ``TRI_TIME_LIMIT_SCALE``, default 1).
+
+    Production leaves it unset, so budgets are exactly as requested. The default pytest suite sets it (tests/conftest.py,
+    TASK-086, ADR-038) so a CPU-starved xdist worker still gets enough wall time to reach the same search outcome; the
+    ``slow`` suite and the timed benchmarks keep scale 1.
+    """
+    try:
+        scale = float(os.environ.get("TRI_TIME_LIMIT_SCALE", "").strip() or 1.0)
+    except ValueError:
+        return 1.0
+    return scale if scale > 0 else 1.0
+
 _process_threads: Optional[int] = None
 _warned_requests: set = set()
 
