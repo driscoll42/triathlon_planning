@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: "3.10" }   # requires-python floor
+          - { os: ubuntu-latest, python: "3.12" }   # requires-python floor
           - { os: ubuntu-latest, python: "3.13" }
           - { os: windows-latest, python: "3.13" }  # the maintainer develops on Windows
     steps:
@@ -49,7 +49,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test]"
+          pip install -e ".[test,garmin]"
       - name: Default suite (-m "not slow", xdist)
         run: python -m pytest -q
 
@@ -68,6 +68,6 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[test]"
+          pip install -e ".[test,garmin]"
       - name: Slow suite (-m slow; production solver budgets, no time-limit scaling)
         run: python -m pytest -q -m slow

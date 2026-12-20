@@ -7,7 +7,7 @@ name = "triathlon-planner"
 version = "0.2.0"
 description = "Triathlon Workout & Season Planner with HiGHS MILP and Closed-Loop Model Predictive Control"
 readme = "ReadMe.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "highspy",
     "pandas",

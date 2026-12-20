@@ -1,6 +1,6 @@
 # Triathlon Workout & Hybrid Season Planner
 
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Solver](https://img.shields.io/badge/MILP%20Solver-HiGHS%20C%2B%2B-green.svg)](https://highs.dev/)
 [![Methodology](https://img.shields.io/badge/Endurance-80%2F20%20Polarized-orange.svg)](https://www.8020endurance.com/)
 [![Strength](https://img.shields.io/badge/Hybrid-Barbell%20%26%20Dumbbell-purple.svg)](docs/STATE_SUMMARY.md)
@@ -21,7 +21,7 @@ Originally conceived as a Monte Carlo random workout selector, the system has ev
 
 ### Core Technology Stack
 - **MILP Optimization Engine:** [HiGHS](https://highs.dev/) via `highspy` (Branch-and-Cut, Simplex, Interior Point).
-- **Core Pipeline:** Python 3.10+, `pandas`, `numpy`, `openpyxl`, `polars`.
+- **Core Pipeline:** Python 3.12+, `pandas`, `numpy`, `openpyxl`, `polars`.
 - **Integrations:** TrainingPeaks Private REST API, Garmin Connect / FIT file parser, 80/20 Endurance Library scraper.
 - **Lineage & Governance:** SQLite WAL + FTS5 BM25 progressive disclosure engine (`scripts/lodectx.py`).
 
@@ -151,7 +151,7 @@ triathlon_planning/
 ## 5. Getting Started
 
 ### Prerequisites
-- Python 3.10+ (tested on Python 3.10, 3.11, 3.12, 3.14+)
+- Python 3.12+ (CI: 3.12 and 3.13; developed on 3.14). The code uses `enum.StrEnum` and PEP 701 f-strings.
 - C++ HiGHS solver binaries (automatically installed via `pip install highspy`)
 
 ### Installation

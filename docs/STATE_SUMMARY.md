@@ -3,7 +3,7 @@
 ## 1. System Overview & Architecture
 The **Triathlon Workout & Season Planner** is a high-performance mathematical modeling and closed-loop scheduling platform. It combines empirical **80/20 endurance principles** (Seiler, Fitzgerald, Friel) and **Hybrid Athlete strength science** with **Mixed-Integer Linear Programming (MILP)** and **Model Predictive Control (MPC)** to synthesize optimal, injury-resistant multi-sport schedules balancing Running, Cycling, Swimming, and Barbell/Dumbbell lifting.
 
-- **Primary Stack:** Python >=3.10 (developed on 3.14), `highspy` (HiGHS C++ MILP solver), `pandas`, `numpy`, `openpyxl`.
+- **Primary Stack:** Python >=3.12 (developed on 3.14), `highspy` (HiGHS C++ MILP solver), `pandas`, `numpy`, `openpyxl`.
 - **Integrations:** TrainingPeaks Private REST API, Garmin Health API / Connect, 80/20 Endurance Library scraper, and multi-device `.fit` activity parser (`src/triplan/io/fit_ingest.py`, `TASK-024`, `SPEC.md`/`ADR-010`).
 - **Lineage & Context Engine:** SQLite WAL + FTS5 BM25 (`docs/.context/lode.db`) managed via `scripts/lodectx.py`.
 - **[Local coach](COACH.md):** `python -m triplan coach` reads dated evidence from a private SQLite ledger. Reports leave plans unchanged. Repair and calendar experiments are offline.
