@@ -53,6 +53,20 @@ After 077 passes, connect the verified preview to the merged TrainingPeaks adapt
 
 [PR #50](https://github.com/driscoll42/triathlon_planning/pull/50) merged after 558 default and 10 slow tests passed. [EXP-024](experiments/EXP-024.md) traced the original 3.5-second budget alone and under load and rejected a longer limit. The old +48.7 TSS result could be week 23 or 24. Its two Phase B warnings lack week IDs. On recurrence, retain the failing week's trace from the slow suite and identify which phase supplied the plan. Keep the 25 TSS ceiling, safety checks and no-retry policy.
 
+## Phase 7 — Docs and code disagreements (TASK-088 audit)
+
+### TASK-091 — Phase-B MIP start
+
+[ADR-029](lode/ADR-029-include-8020-endurance-library-options-in-default-and-hybrid-milp-pools.md) lists `h.setSolution` in `lexicographic_solve` as a Phase-B MIP start. `safety_constraints.py:lexicographic_solve` has none; Phase B restarts from the model with RINS, RENS and feasibility jump disabled. Decide whether to implement the warm start (measure Phase B time on EXP-009 seasons) or amend ADR-029. Also settle ADR-019's "weight 1, cheaper than every ranked relaxation" for `relax_acwr_floor`: `extend_rest_days` also has weight 8^0 = 1, so they tie.
+
+### TASK-092 — Strength invariants in season solves
+
+GEMINI.md §3 and INVARIANTS §2 call the 60% Olympic barbell set share, the 10 sets per movement pattern and the `z_split` archetype non-negotiable. `engine/config.py:meso_options` (the season engine) sets `barbell_share=False` and `split_coherence=False`, and `goals.py` treats the 10-set target as a soft goal in `hybrid` only. Decide per rule: enforce in `meso`, document as hybrid-only, or make the 10-set floor Tier-1 in `hybrid`. Amend the charter wording if the rule is hybrid-only. Do not loosen any number.
+
+### TASK-093 — Recovery-week reduction
+
+ADR-005 and INVARIANTS §3 state a 15-25% recovery-week reduction. `control/periodization.py` sets `RECOVERY_RATIO = 0.70` (step label "Recovery Deload (-30%)"). Confirm the intended value with the athlete, then change the code or the two documents. Do not edit INVARIANTS without a decision.
+
 ### Phase 6 study questions
 
 - **EXP-016** Compare the frozen EXP-012 prototype with a disruption penalty and following-week checks, changing one factor at a time. Reuse the eight seasons and original recovery, churn, safety and runtime gates.

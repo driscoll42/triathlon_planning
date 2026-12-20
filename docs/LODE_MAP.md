@@ -8,7 +8,7 @@
 | Domain | Lode File | Briefing CLI | Scope |
 | :--- | :--- | :--- | :--- |
 | `general` | `docs/domains/general.md` | `python3 scripts/lodectx.py brief general` | Cross-cutting architecture, tooling, environment, and repository standards |
-| `optimizer` | `docs/domains/optimizer.md` | `python3 scripts/lodectx.py brief optimizer` | HiGHS Mixed-Integer Linear Programming (MILP) solver (unified WeekModel engine), selection Top-K cuts, pruning and objective weighting |
+| `optimizer` | `docs/domains/optimizer.md` | `python3 scripts/lodectx.py brief optimizer` | HiGHS Mixed-Integer Linear Programming (MILP) solver (unified WeekModel engine), selection Top-K cuts, pruning and objective weighting; formal spec `domains/optimizer_math.md`, plain-English `domains/optimizer_explained.md` |
 | `mpc` | `docs/domains/mpc.md` | `python3 scripts/lodectx.py brief mpc` | Closed-loop Model Predictive Control (MPC), receding-horizon updates, and mesocycle step-cycles |
 | `physiology` | `docs/domains/physiology.md` | `python3 scripts/lodectx.py brief physiology` | Dual-load modeling (Aerobic TSS vs Mechanical Strain), ANS costing, and tissue remodeling |
 | `workouts` | `docs/domains/workouts.md` | `python3 scripts/lodectx.py brief workouts` | 80/20 workout library loading, sport schemas, zone calculations, and brick workout generation |
@@ -61,6 +61,8 @@
 - **`ADR-035`** (`safety`): Run-strain ODI: EWMA_35 / EWMA_120 of daily run strain, in-model Tier-0 ceiling, wrong-sign throttle removed
 - **`ADR-036`** (`mpc`): Interval-parsed durability, TTE progression and variety goals, Phase enum, walk-jog re-entry block
 - **`ADR-037`** (`workouts`): Run/Walk Library Rows: Impact-Model Strain, Conservative Duration/TSS, Ladder-Gated Candidates
+- **`ADR-038`** (`perf`): Default test suite scales solver wall-clock budgets and skips absent local data
+- **`ADR-039`** (`integrations`): TrainingPeaks calendar live writes require explicit opt-in
 
 ## 4. Operational Heuristics Index by Domain (`HEUR`)
 - **`workouts`:** `HEUR-003`, `HEUR-008`

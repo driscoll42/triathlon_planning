@@ -52,6 +52,9 @@ HiGHS `time_limit` is wall-clock, so a solve that needs 1.2 s of CPU can be cut 
 
 ## Registered Lineage (`perf`)
 
+### Active Architectural Decisions (`ADR`)
+- **`ADR-038` — Default test suite scales solver wall-clock budgets and skips absent local data:** Default pytest scales HiGHS time limits x2 (TRI_TIME_LIMIT_SCALE), caps xdist at 12 workers, skips absent data/; exactness tests use OPTIMAL-sized budgets.
+
 ### Active Operational Heuristics (`HEUR`)
 - **`HEUR-001` — Guard Against Python Multiprocessing Worker Deadlocks on Windows in Parallel HiGHS Workers:** Never pass unpicklable Highs objects to child workers; pass pure dicts/DataFrames and initialize Highs inside worker.
 
