@@ -15,6 +15,7 @@ import random
 import re
 import sys
 import time
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -83,6 +84,18 @@ SPORT_WORKOUT_TYPE_IDS: Dict[str, int] = {
     "swim": 1,
     "bike": 2,
     "run": 3,
+    "brick": 4,
+    "strength": 9,
+}
+
+DAY_OFFSETS: Dict[str, int] = {
+    "mon": 0,
+    "tue": 1,
+    "wed": 2,
+    "thu": 3,
+    "fri": 4,
+    "sat": 5,
+    "sun": 6,
 }
 
 # 8020 Running Power ranges (% of rFTP / Running FTP)
@@ -831,6 +844,152 @@ def build_tp_workout_payload(
     return payload
 
 
+def _fallback_zone_description_from_library(code: str) -> Optional[str]:
+    """Build a 'N minutes Zone Z' string from data/workout_library.csv when description lacks zones."""
+    lib_path = DATA_DIR / "workout_library.csv"
+    if not lib_path.is_file() or not code:
+        return None
+    try:
+        df = pd.read_csv(lib_path)
+    except Exception:
+        return None
+    match = df[df["code"] == code]
+    if match.empty:
+        return None
+    row = match.iloc[0]
+    parts: List[str] = []
+    zone_cols = [
+        ("z1_min", "Zone 1"),
+        ("z2_min", "Zone 2"),
+        ("zx_min", "Zone X"),
+        ("z3_min", "Zone 3"),
+        ("zy_min", "Zone Y"),
+        ("z4_min", "Zone 4"),
+        ("z5_min", "Zone 5"),
+    ]
+    for col, label in zone_cols:
+        val = row.get(col, 0.0)
+        if pd.notna(val) and float(val) > 0:
+            mins = float(val)
+            mins_str = str(int(mins)) if mins.is_integer() else f"{mins:.1f}"
+            parts.append(f"{mins_str} minutes {label}")
+    return ", ".join(parts) if parts else None
+
+
+def _try_parse_calendar_structure(
+    description: str,
+    sport: str,
+    metric: str,
+    code: str = "",
+) -> Optional[Dict[str, Any]]:
+    """Best-effort structured step parser for Run/Bike/Swim calendar workouts."""
+    if sport not in ("run", "bike", "swim"):
+        return None
+    blocks: List[Dict[str, Any]] = []
+    if description:
+        try:
+            blocks = parse_intervals_to_tp_structure(description, metric=metric, sport=sport)
+        except Exception:
+            blocks = []
+    if not blocks and code:
+        fallback_desc = _fallback_zone_description_from_library(code)
+        if fallback_desc:
+            try:
+                blocks = parse_intervals_to_tp_structure(fallback_desc, metric=metric, sport=sport)
+            except Exception:
+                blocks = []
+    if not blocks:
+        return None
+    _clean_private_keys(blocks)
+    intensity_metric_str = "percentOfFtp" if metric == "power" else "percentOfThresholdPace"
+    primary_metric = "distance" if sport == "swim" else "duration"
+    struct: Dict[str, Any] = {
+        "structure": blocks,
+        "primaryLengthMetric": primary_metric,
+        "primaryIntensityMetric": intensity_metric_str,
+        "primaryIntensityTargetOrRange": "range",
+    }
+    if sport == "swim":
+        struct["visualizationDistanceUnit"] = "meter"
+    return struct
+
+
+def build_tp_calendar_workout_payload(
+    workout_row: Dict[str, Any],
+    athlete_id: int,
+    workout_day: str,
+    metric: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Build a TrainingPeaks athlete calendar POST payload for a planned workout row.
+
+    Returns ``None`` for ``Rest`` days. Supports ``Run``, ``Bike``, ``Swim``,
+    ``Brick``, and ``Strength`` rows from generated daily plan CSVs.
+    """
+    sport_raw = str(workout_row.get("Sport") or workout_row.get("sport") or "").strip()
+    sport = sport_raw.lower()
+    if not sport or sport == "rest" or sport == "-":
+        return None
+
+    code = str(workout_row.get("Code") or workout_row.get("code") or sport_raw).strip()
+    description = str(workout_row.get("Description") or workout_row.get("description") or "").strip()
+    dur_raw = workout_row.get("Duration_min", workout_row.get("Duration", workout_row.get("duration", 0.0)))
+    tss_raw = workout_row.get("TSS", workout_row.get("tss", 0.0))
+    duration_min = float(dur_raw) if dur_raw not in (None, "", "nan") else 0.0
+    tss_planned = round(float(tss_raw), 1) if tss_raw not in (None, "", "nan") else None
+
+    total_time_hours = round(duration_min / 60.0, 4) if duration_min > 0 else None
+    if_planned: Optional[float] = None
+    if total_time_hours and total_time_hours > 0 and tss_planned and tss_planned > 0:
+        if_planned = round((tss_planned / (total_time_hours * 100.0)) ** 0.5, 2)
+
+    resolved_metric = metric or ("pace" if sport == "swim" else "power")
+    structure_dict = _try_parse_calendar_structure(description, sport, resolved_metric, code=code)
+
+    return {
+        "athleteId": int(athlete_id),
+        "workoutDay": workout_day,
+        "workoutTypeValueId": SPORT_WORKOUT_TYPE_IDS.get(sport, 100),
+        "title": code,
+        "description": description,
+        "totalTimePlanned": total_time_hours,
+        "tssPlanned": tss_planned,
+        "ifPlanned": if_planned,
+        "completed": False,
+        "structure": structure_dict,
+    }
+
+
+def load_plan_week_workouts(
+    plan_csv: Path,
+    week: int,
+    start_date: str,
+) -> List[Dict[str, Any]]:
+    """
+    Load non-rest workouts for ``week`` from a generated daily plan CSV and
+    assign ``workoutDay`` (``YYYY-MM-DD``) relative to ``start_date`` (Monday).
+    """
+    anchor = date.fromisoformat(start_date)
+    df = pd.read_csv(plan_csv)
+    week_df = df[df["Week"] == int(week)]
+    if week_df.empty:
+        raise ValueError(f"No rows found for Week {week} in {plan_csv}")
+
+    items: List[Dict[str, Any]] = []
+    for _, row in week_df.iterrows():
+        row_dict = row.to_dict()
+        sport = str(row_dict.get("Sport") or "").strip().lower()
+        if not sport or sport == "rest" or sport == "-":
+            continue
+        day_str = str(row_dict.get("Day") or "").strip().lower()[:3]
+        if day_str not in DAY_OFFSETS:
+            raise ValueError(f"Unrecognized Day '{row_dict.get('Day')}' in {plan_csv}")
+        wkt_date = (anchor + timedelta(days=DAY_OFFSETS[day_str])).isoformat()
+        row_dict["workout_day"] = wkt_date
+        items.append(row_dict)
+    return items
+
+
 # ============================================================================
 # 3. API Ingestion Client (TrainingPeaksClient)
 # ============================================================================
@@ -839,15 +998,17 @@ class TrainingPeaksClient:
     """Client for TrainingPeaks private REST API with rate limiting and exponential backoff."""
 
     BASE_URL = "https://tpapi.trainingpeaks.com/exerciselibrary/v1"
+    CALENDAR_BASE_URL = "https://tpapi.trainingpeaks.com/fitness/v6"
+    USER_INFO_URL = "https://tpapi.trainingpeaks.com/users/v3/user"
 
     def __init__(
         self,
         auth_cookie: str,
-        library_id: int,
+        library_id: Optional[int] = None,
         jitter_range: Tuple[float, float] = (1.0, 3.0),
     ):
         self.auth_cookie = auth_cookie.strip('"').strip("'")
-        self.library_id = int(library_id)
+        self.library_id = int(library_id) if library_id is not None else None
         lo, hi = float(jitter_range[0]), float(jitter_range[1])
         if lo < 1.0 or hi < lo:
             raise ValueError(f"jitter_range must satisfy 1.0 <= min <= max, got {jitter_range}")
@@ -966,6 +1127,180 @@ class TrainingPeaksClient:
                 backoff_sec *= 2.0
 
         return False, f"Failed after {max_retries} attempts."
+
+    def get_athlete_id(self) -> Tuple[bool, Optional[int]]:
+        """Fetch the authenticated TrainingPeaks athlete/user ID."""
+        self._rate_limit()
+        try:
+            resp = self.session.get(self.USER_INFO_URL, timeout=30)
+            if resp.status_code == 200:
+                data = resp.json()
+                user_obj = data.get("user") if isinstance(data, dict) else None
+                uid = (user_obj or data or {}).get("userId") if isinstance(data, dict) else None
+                if uid is not None:
+                    return True, int(uid)
+                return False, None
+            if resp.status_code == 401:
+                logger.error("Authentication failed (HTTP 401 Unauthorized). Your TP_AUTH_COOKIE has expired.")
+                return False, None
+            logger.warning("Failed to fetch user info (status %d): %s", resp.status_code, resp.text[:200])
+            return False, None
+        except Exception as e:
+            logger.warning("Error fetching user info: %s", e)
+            return False, None
+
+    def get_calendar_workouts(
+        self,
+        athlete_id: int,
+        start_date: str,
+        end_date: str,
+    ) -> Tuple[bool, List[Dict[str, Any]]]:
+        """Fetch workouts on the athlete's TrainingPeaks calendar between ``start_date`` and ``end_date``."""
+        self._rate_limit()
+        url = f"{self.CALENDAR_BASE_URL}/athletes/{int(athlete_id)}/workouts/{start_date}/{end_date}"
+        try:
+            resp = self.session.get(url, timeout=30)
+            if resp.status_code == 200:
+                data = resp.json()
+                return True, data if isinstance(data, list) else []
+            if resp.status_code == 401:
+                logger.error("Authentication failed (HTTP 401 Unauthorized). Your TP_AUTH_COOKIE has expired.")
+                return False, []
+            logger.warning("Failed to fetch calendar workouts (status %d): %s", resp.status_code, resp.text[:200])
+            return False, []
+        except Exception as e:
+            logger.warning("Error fetching calendar workouts: %s", e)
+            return False, []
+
+    def schedule_workout(
+        self,
+        athlete_id: int,
+        payload: Dict[str, Any],
+        max_retries: int = 5,
+    ) -> Tuple[bool, str]:
+        """Schedule a planned workout onto the athlete's TrainingPeaks calendar."""
+        url = f"{self.CALENDAR_BASE_URL}/athletes/{int(athlete_id)}/workouts"
+        return self._calendar_write_with_retry("POST", url, payload, max_retries=max_retries)
+
+    def update_calendar_workout(
+        self,
+        athlete_id: int,
+        workout_id: int,
+        payload: Dict[str, Any],
+        max_retries: int = 5,
+    ) -> Tuple[bool, str]:
+        """Update an existing planned workout on the athlete's TrainingPeaks calendar."""
+        url = f"{self.CALENDAR_BASE_URL}/athletes/{int(athlete_id)}/workouts/{int(workout_id)}"
+        body = {**payload, "workoutId": int(workout_id)}
+        return self._calendar_write_with_retry("PUT", url, body, max_retries=max_retries)
+
+    def _calendar_write_with_retry(
+        self,
+        method: str,
+        url: str,
+        payload: Dict[str, Any],
+        max_retries: int = 5,
+    ) -> Tuple[bool, str]:
+        """Execute a calendar POST or PUT with rate limiting and exponential backoff."""
+        backoff_sec = 1.0
+        title = payload.get("title") or payload.get("workoutDay") or "workout"
+
+        for attempt in range(1, max_retries + 1):
+            self._rate_limit()
+            try:
+                resp = self.session.request(method, url, json=payload, timeout=30)
+                if resp.status_code in (200, 201, 204):
+                    wkt_id = (resp.json() if resp.content else {}).get("workoutId", payload.get("workoutId", "N/A"))
+                    action = "Updated" if method == "PUT" else "Scheduled"
+                    return True, f"{action} (workoutId: {wkt_id})"
+                if resp.status_code in (429, 500, 502, 503, 504):
+                    logger.warning(
+                        "HTTP %d on attempt %d/%d %s '%s'. Backing off %.1fs...",
+                        resp.status_code, attempt, max_retries, method, title, backoff_sec,
+                    )
+                    time.sleep(backoff_sec)
+                    backoff_sec *= 2.0
+                    continue
+                return False, f"HTTP {resp.status_code}: {resp.text[:300]}"
+            except requests.RequestException as e:
+                logger.warning(
+                    "Network error on attempt %d/%d %s '%s': %s. Retrying in %.1fs...",
+                    attempt, max_retries, method, title, e, backoff_sec,
+                )
+                time.sleep(backoff_sec)
+                backoff_sec *= 2.0
+
+        return False, f"Failed after {max_retries} attempts."
+
+
+def sync_plan_week_to_calendar(
+    client: TrainingPeaksClient,
+    plan_csv: Path,
+    week: int,
+    start_date: str,
+    athlete_id: Optional[int] = None,
+    dry_run: bool = True,
+    force: bool = False,
+) -> Dict[str, Any]:
+    """
+    Load a week of workouts from ``plan_csv`` and schedule them onto TrainingPeaks
+    starting on ``start_date`` (Monday, ``YYYY-MM-DD``).
+    """
+    rows = load_plan_week_workouts(plan_csv, week=week, start_date=start_date)
+    if dry_run:
+        aid = int(athlete_id) if athlete_id is not None else 0
+        payloads = [
+            p for r in rows
+            if (p := build_tp_calendar_workout_payload(r, athlete_id=aid, workout_day=r["workout_day"])) is not None
+        ]
+        return {"dry_run": True, "payloads": payloads, "scheduled": 0, "skipped": 0, "failed": 0}
+
+    if athlete_id is None:
+        ok, athlete_id = client.get_athlete_id()
+        if not ok or athlete_id is None:
+            raise RuntimeError("Could not resolve TrainingPeaks athleteId (check TP_AUTH_COOKIE).")
+
+    end_date = (date.fromisoformat(start_date) + timedelta(days=6)).isoformat()
+    ok, existing = client.get_calendar_workouts(athlete_id, start_date, end_date)
+    if not ok:
+        raise RuntimeError("Failed to fetch existing TrainingPeaks calendar workouts (check TP_AUTH_COOKIE).")
+
+    existing_by_key = {
+        (str(w.get("workoutDay", ""))[:10], str(w.get("title", "")).strip()): w
+        for w in existing
+    }
+
+    scheduled, skipped, failed = 0, 0, 0
+    results: List[Dict[str, Any]] = []
+    for r in rows:
+        payload = build_tp_calendar_workout_payload(r, athlete_id=athlete_id, workout_day=r["workout_day"])
+        if payload is None:
+            continue
+        key = (payload["workoutDay"][:10], payload["title"].strip())
+        existing_wkt = existing_by_key.get(key)
+        if existing_wkt is not None and not force:
+            skipped += 1
+            results.append({"day": key[0], "title": key[1], "status": "SKIPPED"})
+            continue
+        if existing_wkt is not None and existing_wkt.get("workoutId") is not None:
+            ok_write, msg = client.update_calendar_workout(athlete_id, int(existing_wkt["workoutId"]), payload)
+        else:
+            ok_write, msg = client.schedule_workout(athlete_id, payload)
+        if ok_write:
+            scheduled += 1
+            results.append({"day": key[0], "title": key[1], "status": "OK", "detail": msg})
+        else:
+            failed += 1
+            results.append({"day": key[0], "title": key[1], "status": "FAIL", "detail": msg})
+
+    return {
+        "dry_run": False,
+        "athlete_id": athlete_id,
+        "scheduled": scheduled,
+        "skipped": skipped,
+        "failed": failed,
+        "results": results,
+    }
 
 
 # ============================================================================
