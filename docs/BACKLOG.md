@@ -51,7 +51,7 @@ After 077 passes, connect the verified preview to the merged TrainingPeaks adapt
 
 ### TASK-084 — Reference Ironman taper overshoot
 
-[PR #50](https://github.com/driscoll42/triathlon_planning/pull/50) merged after 558 default and 10 slow tests passed. [EXP-024](experiments/EXP-024.md) traced the original 3.5-second budget alone and under load and rejected a longer limit. The old +48.7 TSS result could be week 23 or 24. Its two Phase B warnings lack week IDs. On recurrence, retain the failing week's trace from the slow suite and identify which phase supplied the plan. Keep the 25 TSS ceiling, safety checks and no-retry policy.
+[PR #50](https://github.com/driscoll42/triathlon_planning/pull/50) merged after 558 default and 10 slow tests passed. [EXP-024](experiments/EXP-024.md) traced the original 3.5-second budget alone and under load and rejected a longer limit. The old +48.7 TSS result could be week 23 or 24. Its two Phase B warnings lack week IDs. On recurrence, retain the failing week's trace from the slow suite and identify which phase supplied the plan. Keep the 25 TSS ceiling, safety checks and no-retry policy. Recurred in [EXP-025](experiments/EXP-025.md) during a loaded slow run (14 fuzz workers, 4 xdist workers, other desktop load): reference 70.3 week 18, Taper 1, target 379, solved 406.8 (+27.8). Phase A was OPTIMAL in 0.52 s; Phase B ran the 3.5 s limit with 43 nodes and returned a feasible incumbent with a relative gap of 3.68, so Phase B supplied the plan, with no empty phase in that week. Week 13 of the same run left Phase B empty and returned Phase A. Same class as EXP-024, different distance; load-contaminated, so it supports the time-budget explanation and does not fix it.
 
 ## Phase 7 — Docs and code disagreements (TASK-088 audit)
 
@@ -62,6 +62,10 @@ After 077 passes, connect the verified preview to the merged TrainingPeaks adapt
 ### TASK-092 — Strength invariants in season solves
 
 GEMINI.md §3 and INVARIANTS §2 call the 60% Olympic barbell set share, the 10 sets per movement pattern and the `z_split` archetype non-negotiable. `engine/config.py:meso_options` (the season engine) sets `barbell_share=False` and `split_coherence=False`, and `goals.py` treats the 10-set target as a soft goal in `hybrid` only. Decide per rule: enforce in `meso`, document as hybrid-only, or make the 10-set floor Tier-1 in `hybrid`. Amend the charter wording if the rule is hybrid-only. Do not loosen any number.
+
+### TASK-094 — Injury-status run caps
+
+`docs/domains/safety.md` B says a non-HEALTHY `orthopedic_status` tightens the single-run share to 0.25 / 0.20. [EXP-025](experiments/EXP-025.md) found no such code: `AthleteProfile.to_mesocycle_config` only caps weekly run strain at 180, sets Run frequency (2, 3) and the bike/run split for `ACHILLES_REHAB` and `RESTRICTED_RUN`, and `PATELLAR_GUARD` (listed in the profile comment) changes nothing. The share cap stays 0.32. Reproduction: `AthleteProfile(orthopedic_status="ACHILLES_REHAB").to_mesocycle_config("build", 300.0).max_single_run_vol_ratio == 0.32`; strict xfail `tests/test_invariant_audit.py::test_orthopedic_status_tightens_the_single_run_share`. Decide with the athlete: implement 0.25 / 0.20 (then remove the xfail) or amend `safety.md` and the profile comment. Do not loosen any number.
 
 ### TASK-093 — Recovery-week reduction
 

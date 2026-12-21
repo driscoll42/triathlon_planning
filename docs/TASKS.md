@@ -6,6 +6,7 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 ## Verification
 
 - [~] TASK-086 Test reliability, CI (PR #56).
+- [~] TASK-089 Invariant audit and fuzz (PR #58).
 - [!] TASK-084 Capture another Ironman taper miss (EXP-024).
 
 ## Next — [Athlete trials](COACH_WEB.md)
@@ -20,13 +21,14 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 - [ ] TASK-091 Add or drop the Phase-B MIP start (ADR-029).
 - [ ] TASK-092 Enforce strength minimums in season solves (INVARIANTS §2).
 - [ ] TASK-093 Reconcile recovery-week drop, 30% vs 15-25% (ADR-005).
+- [ ] TASK-094 Injury-status run caps (safety.md B).
 
 ## Blocked
 
 - [!] TASK-077 EXP-016 failed with 150 fallbacks, limit 139.
 - [!] TASK-078 Await rescue and calendar adapter.
 
-## [Experiments awaiting evidence](experiments/INDEX.md)
+## [Awaiting evidence](experiments/INDEX.md)
 
 - [!] EXP-017 Verified daily loads and explicit rest.
 - [!] EXP-018 Independent performance benchmarks.

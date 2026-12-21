@@ -48,6 +48,11 @@ Across every adjacent day pair $(d, d+1)$ including the cross-week Sun→Mon bou
 - Masters expands connective-tissue remodeling constant $\tau_c$ from `120d` to `210d`, lowers ACWR $\rho$ to `1.15`, and caps weekly CTL ramp at `5.0`.
 - Morning Visual Analog Pain $> 3/10$ or Red Alert readiness ($R_t < 0.80$) overrides hard sessions in-place with Zone 1 Active Recovery (`0.50x` duration) or rest.
 
+### G. Independent Invariant Audit & Property-Based Fuzz (`TASK-089`, `EXP-025`)
+- **`perf/invariant_audit.py`:** `audit_week` / `audit_plan` / `audit_season` / `audit_daily_csv` recompute the charter rules from the finished plan alone and return `Finding(rule, severity, week, day, ...)`. It uses no `SafetyLimits`, `classify_workouts` or builder code: workout classes are re-derived from the definitions in E above, limits are the charter numbers (a looser configured cap is reported as `input`), and the running ACWR, ODI, CTL and run-minutes state is re-integrated day by day from the profile start state (a `state_drift` finding fires if the solver's hand-off disagrees). The older `season_validation.check_season` reads the solver's own `SafetyLimits` and `classify_workouts`; the audit does not.
+- **Severity:** `violation` (hard rule broken, or a Tier-1 shortfall absent from the plan's `relaxations`, `ADR-020`), `relaxed` (Tier-1 shortfall that was reported), `policy_gap` (barbell share, 10 sets per pattern, split coherence in the season engine; `TASK-092`; 10 sets is soft in hybrid too), `input`, `info`. Not checkable from a plan: the 6 h AM/PM gap itself (only the `am_pm` labels and the configured gap), key-session count, anchors in season records (the week pool is not stored), Tier-2 goals.
+- **Fuzz:** `perf/invariant_fuzz.py` holds Hypothesis strategies over JSON specs (profile, phase, disruption, carry-in state, season) and `run_week`, `run_hybrid`, `run_season`; an empty plan list is reported as `no_plan` with the solver's diagnostics, never audited as a plan. The default suite runs 12 weekly and 2 season examples (derandomized); `-m slow` runs more; `scripts/fuzz_invariants.py --kind week|hybrid|season --seed S --examples N --workers W` is the seeded campaign and `--replay` re-runs a logged spec.
+
 <!-- LODE_AUTOGEN_START -->
 <!-- Auto-rendered by lodectx.py sync-docs; edit narrative sections above, not this block. -->
 
@@ -67,4 +72,5 @@ Across every adjacent day pair $(d, d+1)$ including the cross-week Sun→Mon bou
 
 ### Empirical Experiments (`EXP`)
 - **`EXP-002` [`ACTIVE` | `TIER_1_ISOLATED`] — Closed-Loop 16-Week Season Simulation Under Real Profile and Perturbations:** 26 closed-loop seasons (nominal 16w/40w, Wk-5 sickness, Wk-8 pool closure, Wk-11 travel, n=20 Monte Carlo stochastic execution): 0 fallbacks, 0 Tier-0 violations, median 15/16 weeks within +-10% TSS, 25-32 distinct workouts.
+- **`EXP-025` [`NEEDS_RETEST` | `TIER_2_CONTAMINATED`] — Independent invariant audit and property-based fuzzing of the solver:** 0 solver violations in 15.9k weekly, 1.4k hybrid plans and 8.1k season weeks; 1 docs-vs-code gap (TASK-094); taper overshoot recurred (TASK-084).
 <!-- LODE_AUTOGEN_END -->
