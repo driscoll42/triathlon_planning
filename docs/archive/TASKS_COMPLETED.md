@@ -462,3 +462,22 @@ Before integration, compare the existing rule-based coach with the installed loc
 ### [x] TASK-087 — Schedule a plan week on the TrainingPeaks calendar
 
 `scripts/sync_plan_to_tp.py` schedules one week of a daily plan CSV onto the TrainingPeaks calendar. Dry run is the default; live writes need `--push` plus `TRIPLAN_TP_LIVE_WRITES=1` ([ADR-039](../lode/ADR-039-trainingpeaks-calendar-live-writes-require-explicit-opt-in.md)). Idempotent by day and title, never overwrites completed workouts, aborts on 401, and retries reads and writes with jitter and 429 backoff. Separate from the TASK-078 rescue handoff. Athlete ID lookup, date format and workout type IDs remain unverified against the live service.
+
+## Repository health · 2026-12-21
+
+### [x] TASK-086 — Load-independent default suite and CI · [PR #56](https://github.com/driscoll42/triathlon_planning/pull/56)
+
+Wall-clock HiGHS limits sat on the edge of measured solve times, so assertions flipped under xdist load. The default suite now scales time limits (`TRI_TIME_LIMIT_SCALE=2`, tests only), caps xdist at 12 workers, sizes exactness tests for proven optimality, filters the fitparse deprecation noise (about 29,000 warnings to 0) and skips tests whose gitignored data is absent ([ADR-038](../lode/ADR-038-default-test-suite-scales-solver-wall-clock-budgets-and-skips-absent-local-data.md)). GitHub Actions runs the default suite on Ubuntu 3.12/3.13 and Windows 3.13, plus a nightly slow job. The first CI run showed the code needs Python 3.12, so `requires-python` is now `>=3.12`. Follow-up: TASK-095.
+
+### [x] TASK-088 — Docs audited against code · [PR #55](https://github.com/driscoll42/triathlon_planning/pull/55)
+
+Corrected `optimizer_math.md`, `optimizer_explained.md`, `optimizer.md` and stale ranges and paths in the startup core. Code-vs-policy gaps queued as TASK-091, TASK-092 and TASK-093. `docs/SPEC.md` is a stale duplicate of root `SPEC.md`, proposed for removal.
+
+### [x] TASK-089 — Independent invariant audit and fuzzing · [PR #58](https://github.com/driscoll42/triathlon_planning/pull/58)
+
+`perf/invariant_audit.py` recomputes the charter rules from finished plans; `scripts/fuzz_invariants.py` drives Hypothesis campaigns. [EXP-025](../experiments/EXP-025.md) audited about 15.9k weekly plans, 2.7k hybrid plans and 8.1k season weeks with zero solver violations; every Tier-1 relaxation was reported. Queued TASK-094 (injury-status run caps documented but not implemented). One reference 70.3 taper overshoot (+27.8 TSS, Phase B time-limited incumbent, under heavy load) recorded under TASK-084.
+
+### [x] TASK-090 — Ruff, pyright and io package split · [PR #57](https://github.com/driscoll42/triathlon_planning/pull/57)
+
+ruff and pyright (basic) clean over `src/triplan`, with a CI lint job. `io/trainingpeaks.py` and `io/workout_review.py` became packages with the old import paths re-exported. No bugs found. Follow-ups: TASK-100 to TASK-102.
+

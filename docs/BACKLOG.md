@@ -89,3 +89,10 @@ Revisit the ruff ignores for C408 (`dict()` calls), SIM108 and per-file E701/UP0
 - **EXP-018** Compare within-athlete variation in matched stable sessions with changes confirmed by independent benchmarks. Hold out later blocks and report false trend alerts by sport and device.
 - **EXP-019** Compare existing matching and candidate rules against independently reviewed session links. Report precision, recall and abstention for doubles, bricks, duplicates, travel and late uploads.
 - **EXP-020** Compare existing retest triggers with submaximal signals against subsequent verified CP tests. Measure lead time, false prompts and missed changes by sport and position. Never update CP automatically.
+
+## Phase 9 — Follow-ups from TASK-086
+
+### TASK-095 — Load-independent single-run diagnosis
+
+`SINGLE_RUN_BUDGET_S = 1.0` in `control/feasibility.py` bounds each scratch re-solve of `attribute_single_run_week` by wall clock, but those re-solves take about 1.2 s on an idle core. The production diagnosis can therefore name a different binding row, or none, depending on machine load. TASK-086 ([ADR-038](lode/ADR-038-default-test-suite-scales-solver-wall-clock-budgets-and-skips-absent-local-data.md)) hardened only the tests. Size the budget for proven optimality or bound by search work (see EXP-022), report the solve status with the diagnosis, and add a test that fails when a non-optimal re-solve is used for attribution.
+
