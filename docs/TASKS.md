@@ -6,7 +6,7 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 ## Verification
 
 - [~] TASK-086 Test reliability, CI (PR #56).
-- [~] TASK-089 Invariant audit and fuzz (EXP-025).
+- [~] TASK-089 Invariant audit and fuzz (PR #58).
 - [!] TASK-084 Capture another Ironman taper miss (EXP-024).
 
 ## Next — [Athlete trials](COACH_WEB.md)
