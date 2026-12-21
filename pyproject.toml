@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-xdist>=3.5"]
+test = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100"]  # hypothesis: tests/test_invariant_fuzz.py (TASK-089)
 # Garmin Connect Personal API client (scripts/sync_garmin_data.py); import name: garmin_personal_api
 garmin = ["garmin-connect-personal-api-python>=1.0"]
 
@@ -48,5 +48,5 @@ filterwarnings = [
     "ignore:datetime.datetime.utcfromtimestamp\\(\\) is deprecated:DeprecationWarning:fitparse.processors",
 ]
 markers = [
-    "slow: full multi-distance season matrix (TASK-027); run with -m slow or python -m triplan.perf.season_validation",
+    "slow: full multi-distance season matrix (TASK-027) and extended invariant fuzz (TASK-089); run with -m slow or python -m triplan.perf.season_validation",
 ]
