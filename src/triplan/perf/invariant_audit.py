@@ -20,7 +20,7 @@ Severity of a finding:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from triplan.control.carry import GLOBAL_ODI_MAX, MASTERS_ACWR_MAX, MASTERS_CTL_RAMP, MASTERS_ODI_MAX
@@ -171,7 +171,7 @@ def zone7(w: Any) -> Tuple[float, ...]:
     if s in ("Swim", "Bike", "Run", "Brick"):
         z = tuple(getattr(w, "zone7", ()) or ())
         if len(z) == 7:
-            return tuple(float(x) for x in z)
+            return tuple(float(x) for x in z)  # pyright: ignore[reportGeneralTypeIssues]
         d = tuple(float(x) for x in (getattr(w, "zone_durations", ()) or (0, 0, 0, 0, 0)))
         d = d + (0.0,) * (5 - len(d))
         return (d[0], d[1], 0.0, d[2], 0.0, d[3], d[4])
@@ -315,7 +315,7 @@ def audit_week(schedule: Dict[int, List[Any]], cfg: Any = None, *, week: int = 1
         if windows > 2:
             add("sessions_per_day", "violation", f"{windows} session windows ({len(ws)} workouts)", d, windows, 2)
         if windows >= 2 and d < len(two) and not two[d]:
-            add("windows_gating", "violation", f"two windows on a day configured single-window", d, windows, 1)
+            add("windows_gating", "violation", "two windows on a day configured single-window", d, windows, 1)
         dup = {s for s in sports if sports.count(s) > 1}
         if dup:
             add("sport_per_day", "violation", f"sport(s) {sorted(dup)} appear more than once", d)
@@ -338,7 +338,7 @@ def audit_week(schedule: Dict[int, List[Any]], cfg: Any = None, *, week: int = 1
                 if s.get("slot") == "PM" and float(s.get("min_gap_h", 0.0)) < CHARTER["min_gap_h"] - TOL:
                     add("am_pm_gap", "violation", f"PM window gap {s.get('min_gap_h')} h < 6 h", d, float(s.get("min_gap_h", 0.0)), 6.0)
             if wins not in ({"WINDOW"}, {"AM"}, {"AM", "PM"}):   # a brick day shares one window across two workouts
-                add("am_pm_gap", "violation", f"inconsistent AM/PM window labels {sorted(wins)}", d)
+                add("am_pm_gap", "violation", f"inconsistent AM/PM window labels {sorted(str(x) for x in wins)}", d)
 
     # -------- Tier-0 adjacency (same day, adjacent day, week boundary)
     # The charter locks DEADLIFTS against threshold/long runs. The scheduler (meso) engine additionally locks ANY heavy lift
@@ -435,7 +435,7 @@ def audit_week(schedule: Dict[int, List[Any]], cfg: Any = None, *, week: int = 1
             add(rule, "violation", f"{msg}: shortfall {shortfall} but relaxations report {got} for {category}")
 
     bounds = _cget(cfg, "sport_freq_bounds", {}) or {}
-    counts = {s: 0 for s in ("Swim", "Bike", "Run", "Strength")}
+    counts = dict.fromkeys(("Swim", "Bike", "Run", "Strength"), 0)
     for _, w in flat:
         for s in set(sport_slots(w)):
             if s in counts:

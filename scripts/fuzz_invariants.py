@@ -51,7 +51,7 @@ def summarize(paths):
     outcomes, rules, relax, statuses, wall = Counter(), Counter(), Counter(), Counter(), 0.0
     n_plans = n_weeks = 0
     for p in paths:
-        for line in open(p, encoding="utf-8"):
+        for line in Path(p).read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             outcomes[r["outcome"]] += 1
             wall += r.get("wall_s", 0.0)

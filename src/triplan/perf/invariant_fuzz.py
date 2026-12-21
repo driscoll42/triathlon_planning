@@ -15,7 +15,6 @@ import contextlib
 import copy
 import io
 import time
-from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional
 
@@ -134,7 +133,7 @@ def run_week(spec: Dict[str, Any], time_limit: float = 2.0, k: int = 2) -> Dict[
                              status=p["status"], plan=p, library=lib)
             shim = SimpleNamespace(**{n: getattr(profile, n) for n in dir(profile) if not n.startswith("_") and n != "to_athlete_state"
                                       and not callable(getattr(profile, n, None))}, to_athlete_state=lambda s=state: copy.deepcopy(s))
-            found = ia.audit_season([wp], shim, lib, prev_schedule={6: sunday}, prev_longest_run_min=float(carry_spec["prev_longest"]),
+            found = ia.audit_season([wp], shim, lib, prev_schedule={6: sunday or []}, prev_longest_run_min=float(carry_spec["prev_longest"]),
                                     prev_run_minutes=float(carry_spec["prev_run_min"]))
         else:
             found = ia.audit_plan(p, cfg, library=lib)
@@ -232,7 +231,7 @@ def run_case(spec: Dict[str, Any], time_limit: float = 2.0, k: int = 2) -> Dict[
     try:
         out = {"week": lambda: run_week(spec, time_limit, k), "hybrid": lambda: run_hybrid(spec, time_limit, k),
                "season": lambda: run_season(spec, time_limit), "matrix": lambda: run_season(spec, time_limit)}[spec["kind"]]()
-    except Exception as exc:  # noqa: BLE001 - a crash is a finding, reported with the spec
+    except Exception as exc:
         out = _result(spec["kind"], spec, t0)
         if isinstance(exc, ValueError) and "not found in solver candidate pool" in str(exc):
             out["outcome"], out["status"], out["diagnostics"] = "no_plan", "INPUT_REJECTED", [str(exc)]   # fixed day not in the pool
@@ -369,7 +368,8 @@ def campaign(kind: str, seed: int, n: int, time_limit: float = 2.0, k: int = 2, 
              derandomize: bool = False) -> List[Dict[str, Any]]:
     """``n`` Hypothesis-drawn specs of ``kind`` ('week' | 'season') from ``seed``. Never asserts: every result (with its
     violations) is returned / streamed to ``on_result`` so a long run keeps going and reports everything it found."""
-    from hypothesis import HealthCheck, given, seed as hseed, settings
+    from hypothesis import HealthCheck, given, settings
+    from hypothesis import seed as hseed
 
     results: List[Dict[str, Any]] = []
     strat = season_specs() if kind == "season" else week_specs(kind)
@@ -382,8 +382,8 @@ def campaign(kind: str, seed: int, n: int, time_limit: float = 2.0, k: int = 2, 
 
     _go = given(strat)(_go)
     _go = settings(max_examples=n, deadline=None, database=None, derandomize=derandomize, print_blob=False,
-                   suppress_health_check=list(HealthCheck))(_go)
+                   suppress_health_check=list(HealthCheck))(_go)  # pyright: ignore[reportArgumentType]
     if not derandomize:
         _go = hseed(seed)(_go)
-    _go()
+    _go()  # pyright: ignore[reportCallIssue]
     return results
