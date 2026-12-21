@@ -79,7 +79,7 @@ def add_tiz_band(ctx: BuildContext) -> None:
 
 def add_legacy_structure(ctx: BuildContext) -> None:
     """Rules of the legacy day scheduler (``optimize_weekly_schedule``)."""
-    spec, tab, m = ctx.opt.legacy, ctx.table, ctx.model
+    spec, tab, m = ctx.legacy, ctx.table, ctx.model
     n_wk = spec.num_workouts
     is_bike = (tab.sport_arr == "Bike").astype(float)
     is_run = (tab.sport_arr == "Run").astype(float)

@@ -72,7 +72,7 @@ def test_deadlift_rows_flag_heavy_dl(strength):
 
 
 def test_set_columns_consistent(strength):
-    for code, r in strength.iterrows():
+    for _code, r in strength.iterrows():
         assert r["bb_sets"] >= 0 and r["db_sets"] >= 0
     assert strength.loc["STR_MS2_HEAVY", "bb_sets"] == 10
     assert strength.loc["STR_MS2_HEAVY", "sets_posterior_chain"] == 7

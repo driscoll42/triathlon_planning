@@ -1,11 +1,10 @@
 """Running exponential-convolution physiological state (CTL/ATL, run-strain ODI, mechanical ACWR)."""
 
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
 from typing import Optional
 
 from triplan.physiology.load_model import TAU_ATL_DAYS, TAU_CTL_DAYS, banister_alpha
-
 
 logger = logging.getLogger(__name__)
 

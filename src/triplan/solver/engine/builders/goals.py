@@ -11,7 +11,7 @@ from typing import Dict
 
 import numpy as np
 
-from triplan.solver.engine.config import SPORTS, ZONES
+from triplan.solver.engine.config import ZONES
 from triplan.solver.engine.context import BuildContext
 
 HYBRID_DEV_UB = 1e4  # deviation upper bound the hybrid engine shipped with
@@ -111,7 +111,7 @@ def declare_goals(ctx: BuildContext) -> None:
             G["tiz_low"] = m.add_var("tiz_low_neg", 0.0, HYBRID_DEV_UB, cfg.weight("w_tiz", 1.0))
             G["tiz_high"] = m.add_var("tiz_high_pos", 0.0, HYBRID_DEV_UB, cfg.weight("w_tiz", 1.0))
     elif profile == "legacy":
-        spec, tab = ctx.opt.legacy, ctx.table
+        spec, tab = ctx.legacy, ctx.table
         est = _legacy_est_total(ctx)
         bike_scale, run_scale = est * spec.bike_dur_ratio, est * spec.run_dur_ratio
         has_swim = (tab.sport_arr == "Swim").any() and spec.swim_dur_ratio > 0.05
@@ -128,7 +128,7 @@ def declare_goals(ctx: BuildContext) -> None:
 
 
 def _legacy_est_total(ctx: BuildContext) -> float:
-    spec, tab = ctx.opt.legacy, ctx.table
+    spec, tab = ctx.legacy, ctx.table
     return float(spec.target_tss * (tab.duration.sum() / tab.aerobic_tss.sum()))
 
 
@@ -188,7 +188,7 @@ def _hybrid_rows(ctx: BuildContext) -> None:
 
 
 def _legacy_rows(ctx: BuildContext) -> None:
-    spec, tab, m, G = ctx.opt.legacy, ctx.table, ctx.model, ctx.goals
+    spec, tab, m, G = ctx.legacy, ctx.table, ctx.model, ctx.goals
     is_bike = (tab.sport_arr == "Bike").astype(float)
     is_run = (tab.sport_arr == "Run").astype(float)
     is_swim = (tab.sport_arr == "Swim").astype(float)

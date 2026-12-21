@@ -1,5 +1,4 @@
 """Integration and invariant tests for including 8020_library options in MILP pools."""
-import highspy
 
 from triplan.control.periodization import apply_keystone_week, keystone_run_rungs
 from triplan.library.candidates import build_default_candidate_library, build_hybrid_candidate_library

@@ -1,12 +1,10 @@
 """Candidate workout and mesocycle constraint data models (split from closed_loop_optimizer, TASK-014)."""
 
+import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
-import logging
-
 
 from triplan.solver.safety_constraints import DEFAULT_RELAXATION_ORDER
-
 
 logger = logging.getLogger(__name__)
 

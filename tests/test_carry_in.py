@@ -1,6 +1,8 @@
 """TASK-018 (ADR-019): cross-week carry-in constants and in-model linearised ACWR / CTL ramp / run-minutes rows."""
 import pytest
 
+from tests.test_safety_constraints import cfg, wk
+from tests.test_selection_cuts import _hy, _sym_lib
 from triplan.control.carry import acwr_eps_floor, load_state_for_week
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 from triplan.physiology.state import ALPHA_ACUTE, ALPHA_CHRONIC, ALPHA_CTL
@@ -8,9 +10,6 @@ from triplan.solver.engine import hybrid_options
 from triplan.solver.engine.carry_in import DayLoad, LoadState, WeekCarryIn
 from triplan.solver.engine.engine import UnifiedWeekEngine
 from triplan.solver.scheduler import TriathlonMILPScheduler
-
-from tests.test_safety_constraints import cfg, wk
-from tests.test_selection_cuts import _hy, _sym_lib
 
 DAY0_ONLY = [120.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # every session must land on day 0 (cap 0 elsewhere)
 
@@ -232,6 +231,7 @@ def test_profile_seeds_per_sport_ctl_and_run_ctl_gates_the_acwr_cap():
 def olympic_season():
     import contextlib
     import io
+
     from triplan.control.season import generate_closed_loop_season_schedule
     with contextlib.redirect_stdout(io.StringIO()):
         return generate_closed_loop_season_schedule(distance="olympic")[1]

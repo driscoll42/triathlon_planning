@@ -2,7 +2,10 @@
 import pytest
 
 from triplan.control.periodization import (
-    DEFAULT_RACE_WEEKS, build_season_matrix, filter_test_workouts, is_cp_test_allowed,
+    DEFAULT_RACE_WEEKS,
+    build_season_matrix,
+    filter_test_workouts,
+    is_cp_test_allowed,
 )
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 
@@ -279,11 +282,12 @@ def test_race_block_build_weeks_track_target_after_floor_raise(monkeypatch):
     import contextlib
     import io
 
-    from triplan.control.season import generate_closed_loop_season_schedule
-    from triplan.physiology.athlete_profile import CURRENT_ATHLETE as P
-    from triplan.perf.season_validation import check_season
-    from triplan.solver import safety_constraints
     import highspy
+
+    from triplan.control.season import generate_closed_loop_season_schedule
+    from triplan.perf.season_validation import check_season
+    from triplan.physiology.athlete_profile import CURRENT_ATHLETE as P
+    from triplan.solver import safety_constraints
 
     # EXP-022: hold search work fixed even on busy xdist workers. The wall
     # clock is only a watchdog. Production and the timed benchmark are unchanged.

@@ -53,7 +53,7 @@ _ZONE_DIST = ("z1_dist", "z2_dist", "z3_dist", "z4_dist", "z5_dist")
 
 _NUM = r"\d+(?:\.\d+)?"
 _UNIT = r"(?:minutes?|mins?|seconds?|secs?|miles?|m(?=\s+(?:Zone|Z)\s*\d))"
-_REPEAT = re.compile(rf"(?P<n>\d+)\s*(?:x|X|×|�)\s*\((?P<inner>[^()]*)\)")
+_REPEAT = re.compile(r"(?P<n>\d+)\s*(?:x|X|×|�)\s*\((?P<inner>[^()]*)\)")
 _NXM = re.compile(r"(\d+)\s*[xX×]\s*(\d+(?:\.\d+)?)\s*(?:m\b|min)")
 _ZTOKEN = re.compile(rf"(?P<q>{_NUM})\s*(?:m\b|min(?:ute)?s?\b)[^,;/()]*?\bZ(?:one)?\s*(?P<z>[3-5])\b", re.IGNORECASE)
 _LATE_CUE = re.compile(r"\b(late|finish|final)\b", re.IGNORECASE)

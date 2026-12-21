@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -8,8 +8,7 @@ from triplan.control import coach_history as history
 from triplan.control.coach_ledger import CoachLedger, PlannedSession, PlanRevision
 from triplan.io.fit_ingest import ParsedActivity
 
-
-NOW = datetime(2026, 12, 17, 14, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 17, 14, tzinfo=UTC)
 LATER = NOW + timedelta(hours=1)
 
 
@@ -135,7 +134,7 @@ def test_daily_runner_retries_and_stops(tmp_path, monkeypatch):
     monkeypatch.setattr(history.time, "sleep", sleep)
     assert history.execute(args) == "Daily import stopped."
     assert waits == [900, 86400]
-    assert len(history.history_records(CoachLedger(args.ledger), datetime.now(timezone.utc))) == 1
+    assert len(history.history_records(CoachLedger(args.ledger), datetime.now(UTC))) == 1
 
 
 def test_malformed_exercises_and_unusable_sync(tmp_path):

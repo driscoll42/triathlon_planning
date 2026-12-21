@@ -38,7 +38,7 @@ flowchart TD
     F --> G["Parallel Multi-Seed Race / No-Good Cuts"]
     G --> H["Feasible Weekly Schedule (Top-K Plans)"]
     H --> I["Biomechanics & Remodeling Validation (ACWR, ODI)"]
-    I --> J["TrainingPeaks REST API Sync (src/triplan/io/trainingpeaks.py)"]
+    I --> J["TrainingPeaks REST API Sync (src/triplan/io/trainingpeaks/)"]
 ```
 
 ### A. Sub-Second Deterministic MILP Solving
@@ -137,7 +137,7 @@ triathlon_planning/
 │   ├── solver/                 # scheduler.py, hybrid.py, pruning.py, highs_optimization.py, safety_constraints.py, highs_runtime.py
 │   ├── physiology/             # athlete_profile.py, state.py (AthletePhysiologicalState)
 │   ├── control/                # mpc.py (ClosedLoopMPCController), season.py (season generator)
-│   ├── io/                     # trainingpeaks.py (TrainingPeaks REST sync)
+│   ├── io/                     # trainingpeaks/ + workout_review/ packages
 │   ├── perf/                   # stress.py (11-scenario adversarial stress suite)
 │   └── cli.py                  # Primary orchestration pipeline (`triplan` / `python -m triplan`)
 ├── training_plans/             # Generated periodized season schedules (CSV & Markdown)

@@ -1,10 +1,11 @@
 """Three-tier closed-loop MPC controller (Tier 1 readiness, Tier 2 recalibration, Tier 3 mesocycle)."""
 
-from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple, Any, Union
-import numpy as np
 import copy
 import logging
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+
+import numpy as np
 
 from triplan.control.actuals import ActualsStore
 from triplan.io.garmin_wellness import WellnessSnapshot, compute_wellness_snapshot
@@ -532,7 +533,7 @@ class ClosedLoopMPCController:
         library: Sequence[CandidateWorkout],
         config: MesoCycleTargetsAndConstraints,
         today_day_idx: int,
-        completed_days: Dict[int, Sequence[Any]],
+        completed_days: Mapping[int, Sequence[Any]],
         today_readiness_alpha: Optional[float] = None,
         carry_in: Optional[Any] = None,
         k_plans: int = 1,
@@ -595,7 +596,6 @@ class ClosedLoopMPCController:
           to the Build 1 targets (its label matched no substring); it now shares the taper targets.
         """
         phase = Phase.parse(phase_name)
-        dist = race_distance.lower().strip()
 
         if phase is Phase.BASE:
             # Base Phase: Polarized TID, 2 Heavy Strength

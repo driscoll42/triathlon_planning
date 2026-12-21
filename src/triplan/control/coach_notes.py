@@ -1,7 +1,7 @@
 """Plain-language readings of prescribed work, separate from solver evidence."""
 
-from datetime import date, timedelta
 import re
+from datetime import date, timedelta
 
 
 def strength_steps(description):

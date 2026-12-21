@@ -6,8 +6,8 @@ import pytest
 
 from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.solver.hybrid import HybridAthleteMILPOptimizer
-from triplan.solver.scheduler import TriathlonMILPScheduler
 from triplan.solver.safety_constraints import classify_workouts
+from triplan.solver.scheduler import TriathlonMILPScheduler
 
 ALL = [True] * 7
 

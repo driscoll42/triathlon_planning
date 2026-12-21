@@ -1,11 +1,11 @@
 """EXP-022. Keep per-phase work limits local to the study and regression test."""
+import json
+import os
+import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
-import json
-import os
-import subprocess
 from time import perf_counter
 from unittest.mock import patch
 

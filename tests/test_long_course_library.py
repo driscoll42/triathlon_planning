@@ -4,15 +4,23 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
+from tests.test_current_athlete import _build_rows
+from tests.test_season_validation import wk
 from triplan.control.feasibility import peak_48h, season_infeasibility_report, time_budget_diagnosis
-from triplan.library.build import (BIKE_ZONE_IF, LONG_RIDE_SPECS, LONG_RUN_SPECS, RUN_ZONE_IF, endurance_flags,
-                                   endurance_loads, long_endurance_rows, power_tss)
+from triplan.library.build import (
+    BIKE_ZONE_IF,
+    LONG_RIDE_SPECS,
+    LONG_RUN_SPECS,
+    RUN_ZONE_IF,
+    endurance_flags,
+    endurance_loads,
+    long_endurance_rows,
+    power_tss,
+)
 from triplan.library.candidates import build_default_candidate_library
 from triplan.library.loader import load_candidates, load_library
 from triplan.library.schema import validate_table
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE, load_athlete_profile
-from tests.test_current_athlete import _build_rows
-from tests.test_season_validation import wk
 
 RUNS, RIDES = list(LONG_RUN_SPECS), list(LONG_RIDE_SPECS)
 

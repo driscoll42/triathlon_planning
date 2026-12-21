@@ -1,14 +1,13 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from http.client import HTTPConnection
 from threading import Thread
 from urllib.parse import urlencode
 
-from bs4 import BeautifulSoup
 import pytest
+from bs4 import BeautifulSoup
 
-from triplan.control import coach_web
+from triplan.control import coach_progress, coach_web
 from triplan.control.actuals import CompletedActivity
-from triplan.control import coach_progress
 from triplan.control.coach_ledger import CoachLedger
 
 
@@ -43,7 +42,7 @@ def app(tmp_path, monkeypatch):
 
 
 def plan(ledger):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     day = now.date()
     path = ledger.path.with_suffix(".csv")
     path.write_text("Date,Session_ID,Code,Sport,Duration_min,Description,Phase,Race,Anchor\n"
@@ -70,7 +69,7 @@ def test_empty_and_paused_views(app):
     assert "Import a dated plan" in request()[1].text
     assert not ledger.path.exists()
     day = plan(ledger)
-    ledger.record_control("break", reason="away", available_at=datetime.now(timezone.utc))
+    ledger.record_control("break", reason="away", available_at=datetime.now(UTC))
     before = ledger.path.read_bytes()
     for view in coach_web.VIEWS:
         status, page = request("/" + view)
@@ -87,7 +86,7 @@ def test_empty_and_paused_views(app):
 
 def test_progress_archive(app):
     ledger, request = app
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for a in [
         CompletedActivity("prior", "2020-05-31", "Run", 60),
         CompletedActivity("a", "2020-06-01", "Brick", 60, 40, brick_run_min=15,
@@ -142,7 +141,7 @@ def test_private_local_feedback(app):
     corrected = form(page)
     assert corrected["illness"] == "True" and corrected["stress"] == "3"
     assert request("/today", dict(corrected, illness="False"))[0] == 303
-    check = ledger.check_in(day, datetime.now(timezone.utc))
+    check = ledger.check_in(day, datetime.now(UTC))
     assert check.illness is False and check.stress == 3 and check.pain_severity is None
     assert check.observed_at
 
@@ -160,7 +159,7 @@ def test_outcome_dates_and_corrections(app):
         corrected = form(request(path)[1], index)
         assert corrected["effort"] == "4.5"
         assert request(path, dict(corrected, completion_reason="time"))[0] == 303
-    outcomes = [r.outcome for r in ledger.reconcile(datetime.now(timezone.utc)) if r.outcome]
+    outcomes = [r.outcome for r in ledger.reconcile(datetime.now(UTC)) if r.outcome]
     assert len(outcomes) == 2 and all(o.completion_reason == "time" for o in outcomes)
 
 

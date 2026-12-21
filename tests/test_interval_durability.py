@@ -2,8 +2,12 @@
 import pandas as pd
 import pytest
 
-from triplan.library.intervals import (apply_interval_features, durability_from_features, interval_features,
-                                       parse_segments)
+from triplan.library.intervals import (
+    apply_interval_features,
+    durability_from_features,
+    interval_features,
+    parse_segments,
+)
 from triplan.library.loader import load_library
 
 

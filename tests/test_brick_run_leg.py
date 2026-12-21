@@ -9,7 +9,6 @@ from triplan.library.loader import load_library
 from triplan.library.schema import Workout
 from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.perf import season_validation as sv
-from triplan.physiology.state import ALPHA_ACUTE, ALPHA_CHRONIC, ALPHA_CTL
 from triplan.solver.engine.carry_in import DayLoad, LoadState, WeekCarryIn
 from triplan.solver.engine.config import WorkoutTable
 from triplan.solver.safety_constraints import SafetyLimits, classify_workouts, run_minutes, run_strain

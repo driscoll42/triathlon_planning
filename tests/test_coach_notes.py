@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bs4 import BeautifulSoup
 
@@ -18,7 +18,7 @@ def test_split_only_top_level():
 
 
 def test_strength_demo_and_hold(tmp_path):
-    now = datetime(2026, 12, 19, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 19, 13, tzinfo=UTC)
     description = ("8 min warm-up, Bench Press (2 x 8 @ 60-65% 1RM), Row (2 x 8), DB Press (2 x 10), "
                    "DB Row (2 x 10/arm), Suitcase Carry (2 x 40m/side), Pallof Press (3 x 10/side), "
                    "Dead Bugs (3 x 8/side) w/ 90s rest, 5 min cooldown <script>.")

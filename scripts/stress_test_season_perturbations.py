@@ -3,15 +3,10 @@ Advanced Stress Testing: Closed-Loop Season Planning under Acute Perturbations &
 """
 
 
-import pandas as pd
-import numpy as np
 
-from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
-from triplan.solver.scheduler import TriathlonMILPScheduler
-from triplan.control.mpc import ClosedLoopMPCController
-from triplan.physiology.state import AthletePhysiologicalState
-from triplan.library.candidates import build_default_candidate_library
 from triplan.control.season import generate_closed_loop_season_schedule
+from triplan.library.candidates import build_default_candidate_library
+from triplan.model.candidates import CandidateWorkout
 from triplan.physiology.athlete_profile import AthleteProfile
 
 

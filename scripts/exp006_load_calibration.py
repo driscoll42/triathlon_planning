@@ -20,12 +20,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
-from datetime import date, timedelta
 import json
 import math
+from collections import defaultdict
+from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -175,7 +175,7 @@ def analyze_zone_midpoints(
         z1_dom_ifs: List[float] = []
         z2_dom_ifs: List[float] = []
         recent_easy_ifs: List[float] = []
-        zone_shares: Dict[str, float] = {z: 0.0 for z in ZONES7}
+        zone_shares: Dict[str, float] = dict.fromkeys(ZONES7, 0.0)
 
         for a in sport_acts:
             tot = sum(a.zones7_min.values())

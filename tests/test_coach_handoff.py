@@ -1,7 +1,7 @@
-from copy import deepcopy
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
 import json
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -13,8 +13,7 @@ from triplan.io.coach_handoff import (
     stage_handoff,
 )
 
-
-NOW = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 19, 12, tzinfo=UTC)
 CONTEXT = {
     "plan_revision": "r1", "preview_id": "p1",
     "control_state": {"active_revision": "r1", "paused": False, "needs_review": False},

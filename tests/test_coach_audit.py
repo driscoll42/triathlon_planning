@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from triplan.control.actuals import CompletedActivity
 from triplan.control.coach_audit import _fit_records, _ledger_records, snapshot
@@ -11,7 +11,7 @@ def test_late_upload_does_not_change_a_prior_audit_snapshot(tmp_path, monkeypatc
     monkeypatch.setattr("triplan.control.coach_audit.REPO_ROOT", tmp_path)
     path = tmp_path / "ledger.sqlite3"
     ledger = CoachLedger(path)
-    start = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 14, 12, tzinfo=UTC)
     cutoff = start + timedelta(days=1)
     ledger.record_actual(
         CompletedActivity("ride", "2026-12-14", "Bike", 35),

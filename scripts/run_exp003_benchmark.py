@@ -11,7 +11,6 @@ import json
 import os
 import platform
 import statistics
-import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -262,7 +261,7 @@ def _profile_topk_and_ablation() -> Dict[str, Any]:
         for rep in range(10):
             rng = np.random.default_rng(42 + rep)
             jlib = []
-            for idx, w in enumerate(base_lib):
+            for w in base_lib:
                 if getattr(w, "is_anchor", False) or (getattr(w, "flags", None) or {}).get("test", 0):
                     jlib.append(w)
                 else:
@@ -402,7 +401,7 @@ def main() -> None:
               f"mono={tk['monotone']} distinct={tk['all_distinct_sets']} objs={tk['objs']}", flush=True)
 
     with (OUT_DIR / "exp003_raw.csv").open("w", newline="", encoding="utf-8") as f:
-        keys = sorted({k for row in cond1_rows for k in row.keys()})
+        keys = sorted({k for row in cond1_rows for k in row})
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(cond1_rows)

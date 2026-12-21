@@ -1,10 +1,7 @@
 import time
 
-
-import numpy as np
-import highspy
 from triplan.library.candidates import build_default_candidate_library
-from triplan.model.candidates import MesoCycleTargetsAndConstraints, CandidateWorkout
+from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.solver.scheduler import TriathlonMILPScheduler
 
 base_lib = build_default_candidate_library()

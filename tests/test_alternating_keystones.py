@@ -2,8 +2,16 @@
 import pytest
 
 from triplan.control.periodization import (
-    KEYSTONE_RIDE_LADDER, KEYSTONE_RUN_LADDER, apply_keystone_run_support, apply_keystone_week, build_season_matrix,
-    keystone_kind, keystone_ride_minutes, keystone_ride_rungs, keystone_run_minutes, progression_guard_bounds,
+    KEYSTONE_RIDE_LADDER,
+    KEYSTONE_RUN_LADDER,
+    apply_keystone_run_support,
+    apply_keystone_week,
+    build_season_matrix,
+    keystone_kind,
+    keystone_ride_minutes,
+    keystone_ride_rungs,
+    keystone_run_minutes,
+    progression_guard_bounds,
 )
 
 BIG_CAPS = [90.0, 120.0, 90.0, 120.0, 90.0, 300.0, 240.0]
@@ -84,7 +92,9 @@ def test_reference_70_3_long_run_week_then_long_ride_week(monkeypatch):
         _, summary = season.generate_closed_loop_season_schedule(profile=profile, distance="70.3", time_limit_per_week=6.0,
                                                                  weeks_to_race=20, collect=recs)
     assert [r.role for r in recs] == ["base", "build", "overload"]
-    longest = lambda r, f: max([f(w) for d in range(7) for w in r.schedule[d]] or [0.0])
+    def longest(r, f):
+        return max([f(w) for d in range(7) for w in r.schedule[d]] or [0.0])
+
     assert longest(recs[1], run_minutes) >= 75.0
     assert longest(recs[2], lambda w: w.duration if w.sport == "Bike" else 0.0) >= 180.0
     assert "KEYSTONE_LONG_RUN" in summary.Recalibration[1] and "KEYSTONE_LONG_RIDE" in summary.Recalibration[2]

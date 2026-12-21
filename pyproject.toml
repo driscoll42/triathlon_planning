@@ -26,6 +26,8 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-xdist>=3.5"]
+# Lint + type check (TASK-090): ruff check . && pyright
+dev = ["pytest>=8", "pytest-xdist>=3.5", "ruff>=0.6", "pyright>=1.1.380"]
 # Garmin Connect Personal API client (scripts/sync_garmin_data.py); import name: garmin_personal_api
 garmin = ["garmin-connect-personal-api-python>=1.0"]
 
@@ -49,4 +51,58 @@ filterwarnings = [
 ]
 markers = [
     "slow: full multi-distance season matrix (TASK-027); run with -m slow or python -m triplan.perf.season_validation",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["data", "references", ".agents", ".claude"]  # .agents: harness-injected globals (phase, agent, ...)
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PIE", "RUF100"]
+ignore = [
+    "E501",    # the code base runs to ~160 columns and is not auto-formatted; line length is advisory (TASK-090)
+    "UP006", "UP007", "UP035", "UP045",  # typing.List/Optional -> builtin/PEP 604: ~1,200 sites of pure churn; queued as TASK-100
+    "B905",    # zip(strict=...) would change behaviour on ragged inputs; decide per site (TASK-100)
+    "C408",    # dict(...)/list() calls: house style for keyword-built rows
+    "SIM108",  # ternary rewrites hurt readability of long solver expressions
+]
+
+[tool.ruff.lint.per-file-ignores]
+# lambdas passed to call_with_retry / pattern.sub run immediately inside the loop that defines their captured variables
+"scripts/sync_garmin_data.py" = ["B023", "UP047"]
+"scripts/lodectx.py" = ["B023"]
+"src/triplan/cli.py" = ["B023"]
+"src/triplan/control/coach_research.py" = ["B023"]
+"tests/test_stress_scenarios.py" = ["B023"]
+# compact one-line if/return style in the unit-conversion helpers
+"src/triplan/library/util.py" = ["E701"]
+# class Sport(str, Enum): switching to StrEnum changes str()/format() output; deliberate (TASK-100 to revisit)
+"src/triplan/library/schema.py" = ["UP042"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["triplan"]
+
+[tool.pyright]
+include = ["src/triplan"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+extraPaths = ["src"]
+# pandas/pandera-heavy modules and ad-hoc attribute objects are not annotated enough for basic mode yet: their
+# diagnostics are suppressed (they are still imported and inferred) until TASK-101 types them. Everything else is
+# at zero errors.
+# control/season.py is excluded outright: pyright spends >10 minutes inferring generate_closed_loop_season_schedule
+# (one ~400-line function); splitting it is TASK-101 and then it can rejoin the check.
+exclude = ["**/__pycache__", "src/triplan/control/season.py"]
+ignore = [
+    "src/triplan/library/build.py",
+    "src/triplan/library/loader.py",
+    "src/triplan/library/schema.py",
+    "src/triplan/library/clean_file.py",
+    "src/triplan/library/intervals.py",
+    "src/triplan/solver/highs_optimization.py",
+    "src/triplan/control/coach_web.py",
+    "src/triplan/control/coach_ledger.py",
+    "src/triplan/control/feasibility.py",
+    "src/triplan/cli.py",
 ]

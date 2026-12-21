@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from hashlib import sha256
-import json
 from threading import RLock
 
 
@@ -31,7 +31,7 @@ def _payload(value: dict | None) -> dict | None:
 def _instant(value: datetime) -> datetime:
     if value.utcoffset() is None:
         raise ValueError("Handoff times require an explicit UTC offset")
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True)

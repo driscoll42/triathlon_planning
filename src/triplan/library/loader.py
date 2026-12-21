@@ -17,7 +17,6 @@ from typing import Any, Iterable, List, Optional, Tuple
 import pandas as pd
 
 from triplan.library.schema import WORKOUT_COLUMNS, validate_table
-
 from triplan.paths import REPO_ROOT as _REPO_ROOT
 
 ROOT = str(_REPO_ROOT)

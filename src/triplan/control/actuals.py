@@ -6,11 +6,11 @@ Persists realized activities (from ``.fit`` ingestion or manual logs) and advanc
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
-import json
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, List, Optional
 
 from triplan.io.fit_ingest import ParsedActivity
 from triplan.physiology.load_model import ZONES7
@@ -18,7 +18,7 @@ from triplan.physiology.state import AthletePhysiologicalState
 
 
 def _empty_zones7() -> Dict[str, float]:
-    return {z: 0.0 for z in ZONES7}
+    return dict.fromkeys(ZONES7, 0.0)
 
 
 @dataclass
@@ -53,7 +53,7 @@ class CompletedActivity:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CompletedActivity":
+    def from_dict(cls, data: Dict[str, Any]) -> CompletedActivity:
         return cls(
             activity_id=str(data["activity_id"]),
             date=str(data["date"]),
@@ -80,7 +80,7 @@ class CompletedActivity:
         parsed: ParsedActivity,
         workout_code: Optional[str] = None,
         activity_id: Optional[str] = None,
-    ) -> "CompletedActivity":
+    ) -> CompletedActivity:
         """Converts a ``ParsedActivity`` from ``fit_ingest`` into a ``CompletedActivity``."""
         if parsed.start_time is None:
             raise ValueError(f"ParsedActivity {parsed.file_path} has no start_time")
