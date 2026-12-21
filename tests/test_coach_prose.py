@@ -1,5 +1,6 @@
 """Test the study with synthetic responses. Never contact a model during pytest."""
 import json
+
 from scripts import study_coach_prose as study
 
 

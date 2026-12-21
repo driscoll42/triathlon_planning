@@ -32,7 +32,7 @@ flowchart TD
     F --> G["Status-Checked Solve (highs_runtime) / Selection Cuts"]
     G --> H["Feasible Weekly Schedule (Top-K Plans)"]
     H --> I["Biomechanics & Remodeling Validation (ACWR, ODI)"]
-    I --> J["TrainingPeaks REST API Sync (src/triplan/io/trainingpeaks.py)"]
+    I --> J["TrainingPeaks REST API Sync (src/triplan/io/trainingpeaks/)"]
 ```
 
 ## 4. Directory & Repository Topology (`ADR-007`, `ADR-015`)

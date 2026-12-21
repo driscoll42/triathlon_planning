@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta, timezone
 import json
 import socket
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -10,9 +10,8 @@ from triplan.control.coach_ledger import CheckIn, CoachLedger, SessionOutcome
 from triplan.control.coach_pilot import interact
 from triplan.io.garmin_wellness import WellnessSnapshot
 
-
 ZONE = "America/Chicago"
-NOW = datetime(2026, 12, 17, 15, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 17, 15, tzinfo=UTC)
 
 
 @pytest.fixture

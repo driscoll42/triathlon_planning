@@ -25,7 +25,7 @@ class Phase(StrEnum):
     RACE = "race"
 
     @classmethod
-    def parse(cls, value: Union["Phase", str]) -> "Phase":
+    def parse(cls, value: Union[Phase, str]) -> Phase:
         """Resolve a phase from a ``Phase``, a canonical value, a known alias or a display / step-type label."""
         if isinstance(value, cls):
             return value
@@ -37,7 +37,7 @@ class Phase(StrEnum):
                              f"or use one of {[p.value for p in cls]}") from None
 
     @classmethod
-    def try_parse(cls, value: Union["Phase", str, None]) -> Optional["Phase"]:
+    def try_parse(cls, value: Union[Phase, str, None]) -> Optional[Phase]:
         """``parse`` that returns ``None`` for ``None`` / unknown text (callers that accept free-form labels)."""
         if value is None:
             return None

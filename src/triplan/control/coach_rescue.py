@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import math
 from collections import Counter
 from contextlib import redirect_stdout
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
-import json
 from io import StringIO
 from itertools import combinations
-import math
 from random import Random
 from time import perf_counter
 
@@ -23,12 +23,12 @@ from triplan.model.candidates import CandidateWorkout
 from triplan.model.phase import Phase
 from triplan.perf.season_validation import OK_STATUSES, check_week
 from triplan.physiology.state import ALPHA_ACUTE, ALPHA_CHRONIC, ALPHA_CTL, ALPHA_ODI_FAST, AthletePhysiologicalState
-from triplan.solver.engine.model import INF
 from triplan.solver.engine import session_quality as quality
 from triplan.solver.engine.builders.session_structure import order_day
 from triplan.solver.engine.carry_in import DayLoad
 from triplan.solver.engine.config import WeekConfig, meso_options, normalize_meso_config
 from triplan.solver.engine.engine import UnifiedWeekEngine
+from triplan.solver.engine.model import INF
 from triplan.solver.safety_constraints import classify_workouts, run_minutes, run_strain
 
 
@@ -110,16 +110,20 @@ class _RecoveryEngine(UnifiedWeekEngine):
 
     def build_model(self):
         ctx = super().build_model()
-        columns = {int(ctx.s[i]): 1.0 for i, w in enumerate(ctx.table.items) if w.code in self.recovery_codes}
+        s_cols = ctx.s
+        assert s_cols is not None
+        columns = {int(s_cols[i]): 1.0 for i, w in enumerate(ctx.table.items) if w.code in self.recovery_codes}
         ctx.model.add_row(columns, 1.0, 1.0, name="rescue_key")
         if self.study_case:
             # Ignoring the constant 2P, -P*s -P*x_original charges P to move and 2P to omit.
             costs = ctx.model.costs()
             days = {w.code: d for d, ws in self.study_case.week.schedule.items()
                     if d > self.study_case.today for w in ws}
+            s_cols = ctx.s
+            assert s_cols is not None
             for i, w in enumerate(ctx.table.items):
                 if w.code in days:
-                    for col in (int(ctx.s[i]), ctx.x(i, days[w.code])):
+                    for col in (int(s_cols[i]), ctx.x(i, days[w.code])):
                         ctx.model.set_cost(col, costs[col] - 1000.0)
             if self.forward:
                 _forward_rows(ctx, self.study_case)
@@ -157,6 +161,7 @@ def _forward_rows(ctx, case):
     # Zero current-week load gives the conservative re-entry classification.
     start = case.week.carry.load
     future = _advanced_carry(case, {d: [] for d in ctx.days}).load
+    assert start is not None and future is not None, "rescue carry-ins carry a load state"
     upcoming = [following.schedule.get(d, []) for d in ctx.days]
     runs = [run_minutes(w) for ws in upcoming for w in ws if run_minutes(w) > 0]
     profile = case.profile
@@ -544,11 +549,12 @@ def run(experiment, manifest, repeats):
     """Regenerate the offline season matrix and evaluate its eligible build weeks."""
     if experiment != "EXP-012" or type(repeats) is not int or repeats < 1:
         raise ValueError("EXP-012 requires at least one repeat")
+    from highspy import Highs
+
     from triplan.control.season import generate_closed_loop_season_schedule
     from triplan.library.candidates import build_default_candidate_library
     from triplan.perf.season_validation import DISTANCES, build_profile
     from triplan.solver.highs_runtime import process_threads
-    from highspy import Highs
 
     timeout = float(manifest.get("exp012", {}).get("timeout_s", 3.5))
     if not math.isfinite(timeout) or timeout <= 0:

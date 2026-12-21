@@ -22,7 +22,7 @@ pruning before ``WorkoutTable`` construction and the week-reversal symmetry row 
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 import highspy
 import numpy as np
@@ -30,14 +30,26 @@ import numpy as np
 from triplan.library.compound import make_lift_easy_combos
 from triplan.solver.engine import session_quality as sq
 from triplan.solver.engine import variety as vty
-from triplan.solver.engine.builders import (calendar, goals, intensity_structure, load_dynamics, orthopedic,
-                                            session_structure, strength, symmetry)
-from triplan.solver.engine.config import EngineOptions, WEEKENDS, WeekConfig, WorkoutTable
+from triplan.solver.engine.builders import (
+    calendar,
+    goals,
+    intensity_structure,
+    load_dynamics,
+    orthopedic,
+    session_structure,
+    strength,
+    symmetry,
+)
+from triplan.solver.engine.config import WEEKENDS, EngineOptions, WeekConfig, WorkoutTable
 from triplan.solver.engine.context import BuildContext
 from triplan.solver.engine.model import INF, WeekModel, add_row_to_highs
 from triplan.solver.highs_runtime import apply_threads, time_limit_scale
-from triplan.solver.pruning import (DominanceReport, filter_feasible_candidates, prune_8020_candidates,
-                                  prune_dominated_candidates)
+from triplan.solver.pruning import (
+    DominanceReport,
+    filter_feasible_candidates,
+    prune_8020_candidates,
+    prune_dominated_candidates,
+)
 from triplan.solver.safety_constraints import (
     LexState,
     SafetyLimits,
@@ -58,7 +70,7 @@ class UnifiedWeekEngine:
 
     def __init__(self, workouts: Sequence[Any], config: Any, options: EngineOptions,
                  notes: Optional[List[str]] = None, carry_in: Optional[Any] = None,
-                 fixed_days: Optional[Dict[int, Sequence[Any]]] = None,
+                 fixed_days: Optional[Mapping[int, Sequence[Any]]] = None,
                  disallowed_hard_days: Optional[Sequence[int]] = None) -> None:
         self.config = config
         self.carry_in = carry_in           # WeekCarryIn (TASK-018): previous-week constants; None = isolated week
@@ -184,7 +196,7 @@ class UnifiedWeekEngine:
             strength.add_muscle_links(ctx)
         elif opt.session_model == "single_per_day":
             calendar.add_day_counts(ctx)
-            calendar.add_exact_count(ctx, opt.legacy.num_workouts)
+            calendar.add_exact_count(ctx, ctx.legacy.num_workouts)
             calendar.add_duration_caps(ctx, skip_zero_cap=True)
         else:
             raise ValueError(f"unknown session_model {opt.session_model!r}")
@@ -212,7 +224,7 @@ class UnifiedWeekEngine:
         self.last_context = ctx
         return ctx
 
-    def _new_solver(self, ctx: BuildContext, time_limit: Optional[float]) -> "highspy.Highs":
+    def _new_solver(self, ctx: BuildContext, time_limit: Optional[float]) -> highspy.Highs:
         opt = self.opt
         h = highspy.Highs()
         h.setOptionValue(opt.quiet_option, False)
@@ -236,7 +248,7 @@ class UnifiedWeekEngine:
     def solve(self, k: int = 1, time_limit: Optional[float] = None) -> List[Dict[str, Any]]:
         """Lexicographic solve and Top-K extraction. Returns ``[]`` when no plan exists; see
         ``last_diagnostics`` for the plain-English reason."""
-        opt, tab = self.opt, self.table
+        opt = self.opt
         diagnostics = self.explain_feasibility()
         self.last_diagnostics = diagnostics
         ctx = self.build_model()
@@ -247,7 +259,7 @@ class UnifiedWeekEngine:
         plans: List[Dict[str, Any]] = []
         name = _LOG_NAME[opt.plan_format]
 
-        def _build_phase_a() -> "highspy.Highs":
+        def _build_phase_a() -> highspy.Highs:
             h_a = self._new_solver(ctx, time_limit)
             if opt.goal_profile != "hybrid":
                 drop = [
@@ -297,7 +309,7 @@ class UnifiedWeekEngine:
         return plans
 
     # ------------------------------------------------------------------ Top-K cuts (TASK-020, ADR-018)
-    def _add_cut(self, h: "highspy.Highs", ctx: BuildContext, col_vals: np.ndarray, pairs) -> bool:
+    def _add_cut(self, h: highspy.Highs, ctx: BuildContext, col_vals: np.ndarray, pairs) -> bool:
         """Exclude the plan just found. Returns False when no further distinct plan can exist
         (the plan is too small for the requested difference), which ends the Top-K loop."""
         mode, m = self.opt.cut_mode, max(1, int(self.opt.cut_min_diff))
@@ -315,7 +327,7 @@ class UnifiedWeekEngine:
             raise ValueError(f"unknown cut_mode {mode!r}")
         if not cols or rhs < 0:
             return False
-        add_row_to_highs(h, {c: 1.0 for c in cols}, -INF, float(rhs))
+        add_row_to_highs(h, dict.fromkeys(cols, 1.0), -INF, float(rhs))
         return True
 
     # ------------------------------------------------------------------ AM/PM ordering (TASK-019)

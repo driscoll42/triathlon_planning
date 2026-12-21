@@ -1,9 +1,20 @@
 """TASK-051: per-sport library gap-fill (EXP-008): short easy runs, 40-55 min quality runs / rides, pool variants, lifts."""
 import pytest
 
-from triplan.library.build import (BIKE_ZONE_IF, GAP_ENDURANCE_SPECS, GAP_FILL_CODES, GAP_STRENGTH_SPECS, RUN_WALK_CODES, RUN_ZONE_IF,
-                                   SHORT_BRICK_SPECS, endurance_flags, endurance_loads, gap_fill_rows, power_tss,
-                                   swim_time_tss)
+from triplan.library.build import (
+    BIKE_ZONE_IF,
+    GAP_ENDURANCE_SPECS,
+    GAP_FILL_CODES,
+    GAP_STRENGTH_SPECS,
+    RUN_WALK_CODES,
+    RUN_ZONE_IF,
+    SHORT_BRICK_SPECS,
+    endurance_flags,
+    endurance_loads,
+    gap_fill_rows,
+    power_tss,
+    swim_time_tss,
+)
 from triplan.library.candidates import build_default_candidate_library
 from triplan.library.loader import load_candidates, load_library
 from triplan.library.schema import validate_table

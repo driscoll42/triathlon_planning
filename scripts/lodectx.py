@@ -345,7 +345,7 @@ def validate_template_document(fm: Dict[str, Any], body: str, strict: bool = Tru
 
     if strict:
         stripped = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
-        placeholders = [p for p in re.findall(r"<[A-Za-z0-9_ |.,-]{3,}>", stripped)]
+        placeholders = list(re.findall(r"<[A-Za-z0-9_ |.,-]{3,}>", stripped))
         if len(placeholders) > 2:
             errors.append(f"Found unreplaced '<...>' placeholders in body (e.g. {placeholders[:3]}). Replace or pass --force.")
     return errors
@@ -443,7 +443,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     title = str(fm["title"]).strip()
     one_liner = str(fm["one_liner"]).strip()
     created_at = str(fm.get("created_at") or datetime.date.today().isoformat())
-    now_iso = datetime.datetime.now(datetime.timezone.utc).astimezone().isoformat(timespec="seconds")
+    now_iso = datetime.datetime.now(datetime.UTC).astimezone().isoformat(timespec="seconds")
 
     status_raw = str(fm.get("status", "ACTIVE")).upper()
     status_map = {
@@ -734,7 +734,7 @@ def cmd_search(args: argparse.Namespace) -> None:
 def cmd_add_node(args: argparse.Namespace) -> None:
     init_db()
     conn = get_conn()
-    now_iso = datetime.datetime.now(datetime.timezone.utc).astimezone().isoformat(timespec="seconds")
+    now_iso = datetime.datetime.now(datetime.UTC).astimezone().isoformat(timespec="seconds")
     created_at = args.created_at or datetime.date.today().isoformat()
     body_md = pathlib.Path(args.body_file).read_text(encoding="utf-8") if args.body_file else (args.body or "")
     with conn:
@@ -758,7 +758,7 @@ def cmd_add_node(args: argparse.Namespace) -> None:
 def cmd_add_edge(args: argparse.Namespace) -> None:
     init_db()
     conn = get_conn()
-    now_iso = datetime.datetime.now(datetime.timezone.utc).astimezone().isoformat(timespec="seconds")
+    now_iso = datetime.datetime.now(datetime.UTC).astimezone().isoformat(timespec="seconds")
     with conn:
         conn.execute(
             """

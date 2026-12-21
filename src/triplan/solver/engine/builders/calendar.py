@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, Optional, Sequence
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence
 
 import numpy as np
 
-from triplan.solver.engine.config import EngineOptions, WEEKDAYS, WEEKENDS, WeekConfig, WorkoutTable
+from triplan.solver.engine.config import WEEKDAYS, WEEKENDS, EngineOptions, WeekConfig, WorkoutTable
 from triplan.solver.engine.context import BuildContext
 from triplan.solver.engine.model import INF
-
 
 # ----------------------------------------------------------------------------- unary gating
 
@@ -110,13 +109,15 @@ def add_variables(ctx: BuildContext, costs: dict) -> None:
 def add_uniqueness(ctx: BuildContext) -> None:
     """Link weekly indicator ``s[i] = sum_d x[i, d]`` (enforces ``<= 1`` use per week since ``s[i] in {0, 1}``)."""
     ones_neg = np.array([1.0] * 7 + [-1.0], dtype=np.float64)
+    s_cols = ctx.s
+    assert s_cols is not None, "add_uniqueness runs after add_variables allocated the s columns"
     for i in range(ctx.n):
-        ctx.model.add_row((np.append(ctx.X[i], ctx.s[i]), ones_neg), 0.0, 0.0)
+        ctx.model.add_row((np.append(ctx.X[i], s_cols[i]), ones_neg), 0.0, 0.0)
 
 
 def add_fixed_days(
     ctx: BuildContext,
-    fixed_days: Optional[Dict[int, Sequence[Any]]] = None,
+    fixed_days: Optional[Mapping[int, Sequence[Any]]] = None,
     disallowed_hard_days: Optional[Sequence[int]] = None,
 ) -> None:
     """Fix completed days d < today and optionally block hard/heavy sessions on today (TASK-025)."""

@@ -14,10 +14,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 import pandas as pd  # noqa: E402
 
 from triplan.library.build import (  # noqa: E402
-    HEAVY_VARIANT_ZONES, HEAVY_VARIANTS, _blank_row, ans_cost, strength_loads,
+    HEAVY_VARIANT_ZONES,
+    HEAVY_VARIANTS,
+    _blank_row,
+    ans_cost,
+    strength_loads,
 )
-from triplan.physiology import load_model as lm  # noqa: E402
 from triplan.library.schema import WORKOUT_COLUMNS, validate_table  # noqa: E402
+from triplan.physiology import load_model as lm  # noqa: E402
 
 SOURCE = "scripts/migrations/m2026_11_16_cap_compatible_heavy_lifts.py"
 DURATION = 45.0   # same envelope as STR_SM1_MAINT (zones 20/20/0/5); TSS / strain from the TASK-021 unified model

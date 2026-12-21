@@ -1,8 +1,8 @@
 """Dual-objective hybrid athlete MILP optimizer (HAOS), a thin facade over the unified engine (TASK-015)."""
 
-from typing import Dict, List, Optional, Any
+from typing import Any, Dict, List, Optional
 
-from triplan.solver.engine.config import MUSCLES, SPORTS, WorkoutTable, ZONES, hybrid_options
+from triplan.solver.engine.config import MUSCLES, SPORTS, ZONES, WorkoutTable, hybrid_options
 from triplan.solver.engine.engine import UnifiedWeekEngine
 
 

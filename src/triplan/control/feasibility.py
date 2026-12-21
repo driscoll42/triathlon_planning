@@ -111,7 +111,7 @@ def season_infeasibility_report(summary: pd.DataFrame, profile: Any, distance: s
     if summary is None or summary.empty:
         return msgs
 
-    by_msg: "OrderedDict[str, List[int]]" = OrderedDict()
+    by_msg: OrderedDict[str, List[int]] = OrderedDict()
     for _, r in summary.iterrows():
         for part in re.split(r"; (?=[A-Z])", str(r.get("Relaxations") or "")):
             if part.strip():
@@ -341,7 +341,7 @@ def single_run_message(summary: pd.DataFrame) -> List[str]:
 
 
 def _week_ranges(weeks: Sequence[int]) -> str:
-    ws = sorted(set(int(w) for w in weeks))
+    ws = sorted({int(w) for w in weeks})
     if not ws:
         return ""
     out, start, prev = [], ws[0], ws[0]

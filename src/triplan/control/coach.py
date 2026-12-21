@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections import Counter, defaultdict
 from dataclasses import asdict
-from datetime import date, datetime, time, timedelta, timezone
-import json
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from triplan.control.actuals import ActualsStore, CompletedActivity
 from triplan.control import coach_history, coach_notes, coach_review
+from triplan.control.actuals import ActualsStore, CompletedActivity
 from triplan.control.coach_ledger import CheckIn, CoachLedger, SessionOutcome
 from triplan.io.garmin_wellness import compute_wellness_snapshot
 from triplan.io.workout_review import _rolling_48h_peaks
@@ -220,11 +220,11 @@ def _cutoff(value, zone, now):
         day = date.fromisoformat(value)
         if day > now.astimezone(zone).date():
             raise ValueError("Future decision date")
-        return min(now, datetime.combine(day, time.max, zone).astimezone(timezone.utc))
+        return min(now, datetime.combine(day, time.max, zone).astimezone(UTC))
     instant = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if instant.utcoffset() is None or instant > now:
         raise ValueError("Supply a past timestamp with an explicit UTC offset")
-    return instant.astimezone(timezone.utc)
+    return instant.astimezone(UTC)
 
 
 def _parser():
@@ -281,7 +281,7 @@ def _parser():
 
 def _execute(args):
     zone = ZoneInfo(args.timezone)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     day = now.astimezone(zone).date()
     ledger = CoachLedger(args.ledger)
     if args.cmd in ("import-history", "sync-history", "history-status"):
@@ -314,6 +314,7 @@ def _execute(args):
         return {"records": len(store)}
     if args.cmd == "import-fit":
         from hashlib import sha256
+
         from triplan.io.fit_ingest import parse_fit_file
 
         parsed = parse_fit_file(args.path)
@@ -321,7 +322,7 @@ def _execute(args):
             raise ValueError("FIT file lacks a usable completed activity")
         start = parsed.start_time
         if start.tzinfo is None:
-            start = start.replace(tzinfo=timezone.utc)
+            start = start.replace(tzinfo=UTC)
         activity = CompletedActivity.from_parsed_activity(
             parsed, activity_id=sha256(args.path.read_bytes()).hexdigest())
         activity.date = start.astimezone(zone).date().isoformat()

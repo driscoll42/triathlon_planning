@@ -4,17 +4,10 @@ Closed-Loop Optimizer vs. All 17 Official 80/20 Triathlon Plans in training_plan
 """
 
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
-from triplan.model.classes import triVariables as triv
-from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
-from triplan.solver.scheduler import TriathlonMILPScheduler
-from triplan.control.mpc import ClosedLoopMPCController
-from triplan.physiology.state import AthletePhysiologicalState
-from triplan.library.candidates import build_default_candidate_library
 from triplan.control.season import generate_closed_loop_season_schedule
-from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 from triplan.paths import training_plan_path
 from triplan.physiology import load_model as lm
 
@@ -87,7 +80,7 @@ def run_comparison():
                     long_run_ratio_violations += 1
 
             # Check consecutive hard days
-            day_hard = {d: False for d in days_order}
+            day_hard = dict.fromkeys(days_order, False)
             for _, r in wk_group.iterrows():
                 if r['is_hard']:
                     day_hard[r['day']] = True
@@ -98,7 +91,7 @@ def run_comparison():
                     consec_hard_violations += 1
 
             # Check 48h rolling ANS cost
-            day_ans = {d: 0.0 for d in days_order}
+            day_ans = dict.fromkeys(days_order, 0.0)
             for _, r in wk_group.iterrows():
                 day_ans[r['day']] += r['ans_cost']
             for i in range(6):

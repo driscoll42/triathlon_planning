@@ -1,6 +1,6 @@
 """Opt-in terminal review pilot. All writes require an explicit local confirmation."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from time import perf_counter
 from zoneinfo import ZoneInfo
 
@@ -34,7 +34,7 @@ def interact(report, ledger):
         prompt = "Replace current check-in" if report["check_in"] else "Save check-in"
         if input(f"{prompt} locally? y/N > ").strip().lower() != "y":
             return "Cancelled."
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if now.astimezone(ZoneInfo(zone)).date().isoformat() != report["date"]:
             raise ValueError("Date changed. Reopen today's report.")
         ledger.record_check_in(CheckIn(report["date"], zone, now, stress=int(stress) if stress else None,

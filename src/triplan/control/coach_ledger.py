@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
-from contextlib import closing
 import csv
-from dataclasses import asdict, dataclass
-from datetime import date, datetime, timedelta, timezone
-from hashlib import sha256
 import json
 import math
-from pathlib import Path
 import sqlite3
+from collections import Counter, defaultdict
+from contextlib import closing
+from dataclasses import asdict, dataclass
+from datetime import UTC, date, datetime, timedelta
+from hashlib import sha256
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from triplan.control.actuals import ActualsStore, CompletedActivity
@@ -36,7 +36,7 @@ def _utc(value: datetime | str) -> datetime:
         value = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if value.utcoffset() is None:
         raise ValueError("Timestamps require an explicit UTC offset")
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def _stamp(value: datetime | str) -> str:

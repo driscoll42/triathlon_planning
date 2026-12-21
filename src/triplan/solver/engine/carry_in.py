@@ -38,7 +38,7 @@ class DayLoad:
                     or self.aerobic_tss or self.mech_strain or self.ans_cost)
 
     @classmethod
-    def from_workouts(cls, workouts: Sequence[Any]) -> "DayLoad":
+    def from_workouts(cls, workouts: Sequence[Any]) -> DayLoad:
         """Summarize the workouts actually scheduled on one day (same classification as the safety layer)."""
         ws = list(workouts)
         if not ws:
@@ -95,5 +95,5 @@ class WeekCarryIn:
         return (not self.day_m1.is_empty) or (not self.day_m2.is_empty) or self.load is not None
 
     @classmethod
-    def empty(cls) -> "WeekCarryIn":
+    def empty(cls) -> WeekCarryIn:
         return cls()

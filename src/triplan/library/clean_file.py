@@ -1,11 +1,13 @@
 import os
 import re
-import urllib.request
 import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html.parser import HTMLParser
+
 import numpy as np
 import pandas as pd
+
 from triplan.model.classes import triVariables as triv
 from triplan.paths import REPO_ROOT
 
@@ -100,7 +102,7 @@ def fetch_workout_library(url='https://www.8020endurance.com/8020-workout-librar
     resolved = target_cache if os.path.exists(target_cache) and os.path.getsize(target_cache) > 0 else None
     if resolved:
         print(f"Reading cached workout library from {resolved}...")
-        with open(resolved, 'r', encoding='utf-8') as f:
+        with open(resolved, encoding='utf-8') as f:
             return f.read()
 
     print(f"Fetching workout library from {url}...")

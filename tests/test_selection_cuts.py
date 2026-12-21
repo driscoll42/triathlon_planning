@@ -4,17 +4,14 @@ import functools
 import pytest
 
 import triplan.solver.engine.engine as engine_mod
-from triplan.model.candidates import CandidateWorkout
-from triplan.physiology.athlete_profile import CURRENT_ATHLETE
+from tests.test_safety_constraints import ALL, cfg, wk  # noqa: F401  (shared synthetic builders)
 from triplan.library.candidates import build_hybrid_candidate_library
+from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 from triplan.solver.engine import hybrid_options, meso_options
-from triplan.solver.engine.config import EngineOptions
 from triplan.solver.engine.engine import UnifiedWeekEngine
 from triplan.solver.hybrid import HybridAthleteMILPOptimizer
 from triplan.solver.pruning import prune_dominated_candidates
 from triplan.solver.scheduler import TriathlonMILPScheduler
-
-from tests.test_safety_constraints import ALL, cfg, wk  # noqa: F401  (shared synthetic builders)
 
 
 def _codes(plan):
@@ -208,7 +205,6 @@ def test_symmetry_breaking_does_not_change_the_optimum(monkeypatch, target_run):
 # ----------------------------------------------------------------------------- TASK-060 pruning & combo caps
 
 def test_dominance_and_8020_pruning_deduplicate_cre1_against_bike_ae1_20():
-    from dataclasses import replace
     from triplan.library.candidates import build_default_candidate_library
     from triplan.solver.pruning import prune_8020_candidates
 
@@ -226,6 +222,7 @@ def test_dominance_and_8020_pruning_deduplicate_cre1_against_bike_ae1_20():
 
 def test_unschedulable_combos_and_zero_req_heavy_lifts_are_pruned():
     from dataclasses import replace
+
     from triplan.library.candidates import build_default_candidate_library
     from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 
@@ -249,6 +246,7 @@ def test_unschedulable_combos_and_zero_req_heavy_lifts_are_pruned():
 
 def test_unused_non_heavy_lift_and_endurance_row_cap_combo_growth():
     from dataclasses import replace
+
     from triplan.library.candidates import build_default_candidate_library
     from triplan.physiology.athlete_profile import CURRENT_ATHLETE
 

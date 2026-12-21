@@ -274,11 +274,7 @@ def apply_keystone_week(library, kind: str, run_minutes: float, ride_minutes: fl
             anchor = (not run_anchor_set) and abs(float(w.duration) - run_minutes) < 1e-6
             if anchor:
                 run_anchor_set = True
-        elif kind == "run" and w.sport == "Run" and (getattr(w, "flags", None) or {}).get("long_run", 0):
-            anchor = False
-        elif kind == "run" and w.sport == "Bike":
-            anchor = False
-        elif kind == "ride" and w.sport == "Run":
+        elif kind == "run" and w.sport == "Run" and (getattr(w, "flags", None) or {}).get("long_run", 0) or kind == "run" and w.sport == "Bike" or kind == "ride" and w.sport == "Run":
             anchor = False
         elif ride_swap and w.sport == "Bike":
             if _is_keystone_ride(w, has_canonical_ride):
@@ -516,7 +512,7 @@ def filter_walkjog_workouts(workouts: Sequence[Any], stage: int) -> List[Any]:
     or bound changes. Rung 0 (the athlete is not re-entering: run CTL >= the exit) offers none, since a continuous run is
     then allowed; rung ``s`` offers a row only when its run share <= the rung's and its session is no longer than the
     rung's ``session_min``, so the ladder's 1:1 -> 4:1, 20 -> 35 min progression is enforced rather than merely reported."""
-    from triplan.library.build import run_walk_split   # lazy: library.build must not be a control import-time dependency
+    from triplan.library.build import run_walk_split  # lazy: library.build must not be a control import-time dependency
     rung = walkjog_stage(stage)
     out: List[Any] = []
     for w in workouts:

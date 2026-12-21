@@ -1,12 +1,12 @@
 """TASK-080 — reproduce the sprint regression fixture without changing its budget."""
+import io
+import json
+import os
+import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from hashlib import sha256
-import io
-import json
 from multiprocessing import get_context
-import os
-import subprocess
 from time import perf_counter
 
 import highspy

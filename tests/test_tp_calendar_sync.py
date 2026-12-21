@@ -8,16 +8,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from triplan.paths import DATA_DIR
 from triplan.io.trainingpeaks import (
     LIVE_WRITES_ENV,
     LiveWritesDisabledError,
     TrainingPeaksClient,
-    live_calendar_writes_enabled,
     build_tp_calendar_workout_payload,
+    live_calendar_writes_enabled,
     load_plan_week_workouts,
     sync_plan_week_to_calendar,
 )
+from triplan.paths import DATA_DIR
 
 
 def test_load_plan_week_workouts_hybrid_csv(tmp_path: Path) -> None:

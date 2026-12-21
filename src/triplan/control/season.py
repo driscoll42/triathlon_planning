@@ -1,21 +1,55 @@
 """High-level season pipeline: plan formatting and closed-loop season schedule generation."""
 
-from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional, Tuple, Any
-import pandas as pd
 import copy
 import logging
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
+import pandas as pd
 
-from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
+from triplan.control.carry import initial_carry_in, next_week_carry_in, week_tte_min
+from triplan.control.feasibility import (
+    attribute_single_run_week,
+    peak_48h,
+    run_session_count,
+    season_infeasibility_report,
+)
 from triplan.control.mpc import ClosedLoopMPCController
+from triplan.control.periodization import (
+    FLOOR_PROBE_TARGET,
+    FLOOR_RAISE_ROLES,
+    KEYSTONE_RIDE_BASE_MIN,
+    KEYSTONE_RUN_BASE_MIN,
+    REENTRY_RELIEF_LEVELS,
+    REENTRY_RELIEF_ROLES,
+    STRUCTURE_OVERSHOOT_TOL,
+    apply_deload_relief,
+    apply_keystone_run_support,
+    apply_keystone_week,
+    apply_reentry_relief,
+    build_season_matrix,
+    drop_unhostable_long_sessions,
+    filter_test_workouts,
+    filter_walkjog_workouts,
+    keystone_kind,
+    keystone_ride_minutes,
+    keystone_ride_rungs,
+    keystone_run_minutes,
+    keystone_run_rungs,
+    next_walkjog_stage,
+    normalize_distance,
+    progression_guard_bounds,
+    raised_target,
+    relax_deload_acwr_floor,
+    relax_deload_anchors,
+    tte_mode_for,
+    walkjog_stage,
+)
 from triplan.library.candidates import build_default_candidate_library
-from triplan.solver.safety_constraints import run_minutes as run_minutes_of, run_strain
+from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.physiology.state import AthletePhysiologicalState
-from triplan.control.carry import week_tte_min, initial_carry_in, next_week_carry_in
-from triplan.control.periodization import (REENTRY_RELIEF_LEVELS, REENTRY_RELIEF_ROLES, STRUCTURE_OVERSHOOT_TOL,
-                                            FLOOR_PROBE_TARGET, FLOOR_RAISE_ROLES, apply_deload_relief, apply_reentry_relief, raised_target, relax_deload_acwr_floor, relax_deload_anchors, apply_keystone_week, apply_keystone_run_support, keystone_kind, KEYSTONE_RIDE_BASE_MIN, KEYSTONE_RUN_BASE_MIN, keystone_ride_minutes, keystone_ride_rungs, keystone_run_minutes, keystone_run_rungs, drop_unhostable_long_sessions, build_season_matrix, filter_test_workouts, normalize_distance, progression_guard_bounds, tte_mode_for, next_walkjog_stage, walkjog_stage, filter_walkjog_workouts)
-from triplan.control.feasibility import attribute_single_run_week, peak_48h, run_session_count, season_infeasibility_report
+from triplan.solver.safety_constraints import run_minutes as run_minutes_of
+from triplan.solver.safety_constraints import run_strain
 from triplan.solver.scheduler import TriathlonMILPScheduler
 
 logger = logging.getLogger(__name__)
@@ -138,7 +172,7 @@ def generate_closed_loop_season_schedule(
         reentry_weeks = getattr(profile, "reentry_weeks", 0)
     if weeks_to_race is None and profile is not None and normalize_distance(profile.target_race_distance) == normalize_distance(dist):
         weeks_to_race = profile.weeks_to_race
-    season_matrix = build_season_matrix(dist, weeks_to_race, build_w, recovery_w, reentry_weeks)
+    season_matrix = build_season_matrix(dist, weeks_to_race, build_w, recovery_w, reentry_weeks or 0)
     maint_sessions = getattr(profile, "recovery_week_strength_sessions", 1)   # DECISION-009
     test_rules = dict(
         reentry_weeks=reentry_weeks,
@@ -149,7 +183,7 @@ def generate_closed_loop_season_schedule(
 
     # Initialize Controller and Physiological State (seeded from the profile incl. run CTL, TASK-018)
     athlete_state = profile.to_athlete_state() if profile else AthletePhysiologicalState()
-    mpc = ClosedLoopMPCController(athlete_state)
+    ClosedLoopMPCController(athlete_state)
     # Week-to-week hand-off (TASK-018, ADR-019): boundary day loads, EWMA ACWR / CTL state, ADR-011 test weeks.
     carry = initial_carry_in(athlete_state, profile, lib)
 
@@ -161,14 +195,15 @@ def generate_closed_loop_season_schedule(
     prev_longest_ride = 0.0    # TASK-063: longest ride of the previous solved week (any role)
     walkjog_n = 0              # TASK-023: walk-jog re-entry ladder rung (0 = off), advanced one rung per build week
 
-    print(f"\n================================================================================")
+    print("\n================================================================================")
     print(f"  LAUNCHING CLOSED-LOOP {dist.upper()} SEASON PLANNER ({len(season_matrix)} WEEKS)")
     print(f"  Starting CTL: {athlete_state.total_ctl:.1f} | ATL: {athlete_state.total_atl:.1f} | Initial ODI: {athlete_state.orthopedic_decoupling_index:.2f}")
-    print(f"================================================================================")
+    print("================================================================================")
 
     for wk in season_matrix:
         week_num, phase_name, step_type, tss_factor, durability_w, req_strength = wk.as_tuple()
         in_reentry = wk.block == "reentry"
+        assert base_tss is not None, "base_tss is resolved from the profile or the distance default"
         target_tss = round(base_tss * tss_factor, 0)
 
         # 1. Tier 3 Mesocycle Configuration
@@ -231,6 +266,7 @@ def generate_closed_loop_season_schedule(
         # ceiling (1.35, 1.20 masters; TASK-022, ADR-035) are per-day linear rows inside the week's MILP, fed by
         # `carry` (TASK-018). There is no post-hoc strain-cap shrink here: the old ODI throttle had the wrong sign
         # (M(t) was all-sport TSS, C(t) run strain, so cutting run strain RAISED ODI) and is gone.
+        assert carry.load is not None, "carry-in always carries a load state in a season"
         acwr_cap, acwr_eps = carry.load.acwr_max, carry.load.acwr_eps
         keystone = keystone_kind(dist, wk.role, wk.block, keystone_ordinal)
 
@@ -437,7 +473,7 @@ def generate_closed_loop_season_schedule(
                 "TTE_Min": round(week_tte_min(plan["schedule"]), 1),     # TASK-023: week T^thr (threshold-or-harder minutes)
                 "TTE_Ref": round(tte_ref_in, 1),                         # the reference its goal was posed against (0 = no goal)
                 "TTE_Mode": cfg.tte_mode,
-                "WalkJog": (walkjog_stage(walkjog_n).label if walkjog_stage(walkjog_n) else ""),
+                "WalkJog": (stage.label if (stage := walkjog_stage(walkjog_n)) else ""),
                 "Long_Run_Ratio": round(plan["max_single_run_ratio"], 3),
                 **{f"Max_48h_{k}": round(v, 1) for k, v in peak_48h(plan["schedule"]).items()},   # TASK-040
                 "Ending_CTL": round(athlete_state.total_ctl, 1),

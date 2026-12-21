@@ -107,7 +107,7 @@ def filter_viable_workouts(
 def get_periodized_zone_ratios(weeks_to_race: int = 12, race_distance: str = 'olympic') -> dict:
     """
     Calculates dynamic pyramidal periodization zone ratios based on the empirical 85/15 target.
-    
+
     - Base / General Phase (>= 12 weeks out): 85% Z1/2, 11.5% Z3, 2.3% Z4, 1.2% Z5 (~76% Z3, 16% Z4, 8% Z5 within High)
     - Specific Phase (6-11 weeks out): 85% Z1/2, 12.8% Z3, 1.5% Z4, 0.7% Z5 (~85% Z3, 10% Z4, 5% Z5 within High)
     - Race-Specific Phase (2-5 weeks out): 85% Z1/2, 13.5% Z3, 1.1% Z4, 0.4% Z5 (~90% Z3, 7% Z4, 3% Z5 within High)
@@ -153,7 +153,7 @@ def optimize_weekly_schedule(
 ) -> pd.DataFrame:
     """
     Day-by-Day Scheduling MILP with Physiological Scheduling Rules:
-    
+
     1. Indexed binary variables: x[i, d] in {0, 1} for each workout i and day d in Mon..Sun.
     2. At most 1 workout per day (or 0 for rest days).
     3. Day-specific duration caps: sum_i Dur_i * x[i, d] <= max_minutes_d.
@@ -184,13 +184,11 @@ def optimize_weekly_schedule(
         }
 
     days = DAYS_OF_WEEK
-    num_days = len(days)
     max_dur = [day_max_durations.get(d, 90.0) for d in days]
 
     n = len(df)
     is_bike = (df["sport"] == "Bike").astype(float).to_numpy()
     is_run = (df["sport"] == "Run").astype(float).to_numpy()
-    is_swim = (df["sport"] == "Swim").astype(float).to_numpy()
     is_brick = (df["sport"] == "Brick").astype(float).to_numpy()
     tss = df["tss"].to_numpy()
     dur = df["duration"].to_numpy()
@@ -285,11 +283,11 @@ def optimize_multi_week_step_cycle(
 ) -> pd.DataFrame:
     """
     Generates a full 3-Week Step Cycle (Matt Fitzgerald Principle) with day-by-day scheduling:
-    
+
     - Week 1: Base Load (1.00 * T0)
     - Week 2: Overload (+8% progression)
     - Week 3: Recovery / Absorption (-15% deload)
-    
+
     Periodized zone targets interpolate dynamically as weeks_to_race decreases.
     """
     all_weeks = []
@@ -327,8 +325,9 @@ def evaluate_plan_with_original_score(wkt_codes: list, raw_df: pd.DataFrame, tar
     Evaluates a plan (list of workout codes) using the original calculate_plan_score
     function and triVariables from classes.py.
     """
-    from triplan.model.classes import triVariables as triv, workout
     from triplan.library.util import calculate_plan_score
+    from triplan.model.classes import triVariables as triv
+    from triplan.model.classes import workout
 
     chosen = raw_df[raw_df["Code"].isin(wkt_codes)]
     wkt = workout()

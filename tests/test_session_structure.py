@@ -13,7 +13,7 @@ from triplan.solver.engine.builders import session_structure as ss
 from triplan.solver.engine.config import WorkoutTable
 from triplan.solver.engine.engine import UnifiedWeekEngine
 from triplan.solver.hybrid import HybridAthleteMILPOptimizer
-from triplan.solver.safety_constraints import classify_workouts, run_share_report, SafetyLimits
+from triplan.solver.safety_constraints import SafetyLimits, classify_workouts, run_share_report
 from triplan.solver.scheduler import TriathlonMILPScheduler
 
 ALL = [True] * 7

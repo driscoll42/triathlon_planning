@@ -32,8 +32,8 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
+from triplan.library.intervals import durability_from_features, interval_features
 from triplan.library.schema import WORKOUT_COLUMNS, ZONE_DISTANCE_COLUMNS, validate_table
-from triplan.library.intervals import apply_interval_features, durability_from_features, interval_features
 from triplan.physiology import load_model as lm
 
 # Explicit, reviewed corrections to scraped rows whose zone minutes did not sum to their duration.
@@ -395,7 +395,7 @@ def if_from_tss(tss: float, duration_min: float) -> float:
 
 
 def _blank_row() -> Dict[str, object]:
-    row: Dict[str, object] = {c: None for c in WORKOUT_COLUMNS}
+    row: Dict[str, object] = dict.fromkeys(WORKOUT_COLUMNS)
     for c in ("zx_min", "zy_min", *ZONE_DISTANCE_COLUMNS, "normalized_power", "intensity_factor", "bb_sets", "db_sets",
               "sets_anterior_chain", "sets_posterior_chain", "sets_push", "sets_pull",
               "brick_run_min", "brick_run_strain"):

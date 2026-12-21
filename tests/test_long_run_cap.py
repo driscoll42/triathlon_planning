@@ -3,6 +3,9 @@ from dataclasses import replace
 
 import pytest
 
+from tests.test_safety_constraints import cfg, wk
+from tests.test_season_validation import rec, rules
+from tests.test_season_validation import wk as vwk
 from triplan.control.carry import next_week_carry_in
 from triplan.perf import season_validation as sv
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE
@@ -10,9 +13,6 @@ from triplan.solver.engine.carry_in import LoadState, WeekCarryIn
 from triplan.solver.hybrid import HybridAthleteMILPOptimizer
 from triplan.solver.safety_constraints import SafetyLimits, resolve_long_run_cap, run_share_report
 from triplan.solver.scheduler import TriathlonMILPScheduler
-
-from tests.test_safety_constraints import cfg, wk
-from tests.test_season_validation import rec, rules, wk as vwk
 
 
 def _load(**kw):

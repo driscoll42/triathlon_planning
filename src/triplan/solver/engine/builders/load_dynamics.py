@@ -54,7 +54,7 @@ def add_carry_in(ctx: BuildContext) -> None:
 
 
 def _boundary_rows(ctx: BuildContext) -> None:
-    S, tab, p = ctx.sets, ctx.table, ctx.carry_in.day_m1
+    S, tab, p = ctx.sets, ctx.table, ctx.carry.day_m1
     if p.hard:
         _ban(ctx, S.hard)                                     # no two consecutive hard days
     if p.heavy_run:
@@ -82,7 +82,7 @@ def acwr_coefficients(d: int, a: float, c: float, rho: float):
 
 
 def _acwr_rows(ctx: BuildContext) -> None:
-    ls, tab = ctx.carry_in.load, ctx.table
+    ls, tab = ctx.carry_load, ctx.table
     runs = np.asarray(ctx.sets.runs, dtype=np.int64)
     if len(runs) == 0:
         return
@@ -111,7 +111,7 @@ def _acwr_rows(ctx: BuildContext) -> None:
 def _odi_rows(ctx: BuildContext) -> None:
     """Tier-0 ceiling ``F_d - odi_max * S_d <= eps`` on the run-strain ODI (TASK-022); no floor (an ODI below 1 is
     detraining, not an orthopedic risk, and the ACWR floor already covers it)."""
-    ls = ctx.carry_in.load
+    ls = ctx.carry_load
     runs = np.asarray(ctx.sets.runs, dtype=np.int64)
     if len(runs) == 0 or ls.odi_slow_alpha <= 0 or ls.odi_max <= 0:
         return
@@ -136,7 +136,7 @@ def _odi_rows(ctx: BuildContext) -> None:
 
 def _floor_slack(ctx: BuildContext):
     """One binary waiver per week for the undertraining floor, registered as the cheapest Tier-1 slack."""
-    ls = ctx.carry_in.load
+    ls = ctx.carry_load
     if ctx.reg is None or ls.acwr_min <= 0:
         return None
     return ctx.reg.add_named(
@@ -146,7 +146,7 @@ def _floor_slack(ctx: BuildContext):
 
 
 def _ctl_ramp_row(ctx: BuildContext) -> None:
-    ls, tab = ctx.carry_in.load, ctx.table
+    ls, tab = ctx.carry_load, ctx.table
     if ls.ctl_ramp_max is None:
         return
     b = ALPHA_CTL
@@ -160,7 +160,7 @@ def _ctl_ramp_row(ctx: BuildContext) -> None:
 
 
 def _run_minutes_row(ctx: BuildContext) -> None:
-    ls = ctx.carry_in.load
+    ls = ctx.carry_load
     if ls.run_minutes_cap is None or not ctx.sets.runs:
         return
     cols, vals = ctx.per_week(ctx.table.run_minutes, ctx.sets.runs)

@@ -1,18 +1,18 @@
 """Loopback-only, server-rendered coaching journal (TASK-073/074)."""
+import secrets
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import groupby
-import secrets
 from threading import Lock
 from urllib.parse import parse_qs
 from zoneinfo import ZoneInfo
 
+from . import coach_progress
 from .coach import build_report, current_wellness
 from .coach_ledger import CheckIn, SessionOutcome
 from .coach_web_style import CSS
-from . import coach_progress
 
 VIEWS = ("today", "week", "progress", "review", "season")
 
@@ -285,7 +285,7 @@ def make_server(ledger, zone, port):
             if path not in ("/", *("/" + v for v in VIEWS)):
                 return self._reply(404)
             view = path[1:] or "today"
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             dashboard = None
             if view == "progress":
                 try:
@@ -313,7 +313,7 @@ def make_server(ledger, zone, port):
                 if any(len(v) != 1 for v in data.values()) or data.pop("token") != [token]:
                     return self._reply(403)
                 with lock:
-                    save_feedback(ledger, zone, datetime.now(timezone.utc), self.path[1:],
+                    save_feedback(ledger, zone, datetime.now(UTC), self.path[1:],
                                   {k: v[0] for k, v in data.items()})
             except (ValueError, KeyError):
                 return self._reply(400, '<p>Nothing saved. Reload and check your entries.</p><a href="/">Today</a>')

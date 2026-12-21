@@ -6,12 +6,13 @@ but unexecuted sets), stores the cleaned workbook and raw archive in 'data/lifti
 and produces a structured JSON dataset of the athlete's actual strength training history.
 """
 
-import os
-import shutil
-import re
 import json
-from datetime import datetime
+import os
+import re
+import shutil
 from collections import defaultdict
+from datetime import datetime
+
 import openpyxl
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,7 +86,7 @@ def classify_exercise(ex_name: str):
     for key, (pattern, equip, axial_ratio) in EXERCISE_TAXONOMY.items():
         if key in clean:
             return pattern, equip, axial_ratio
-    
+
     # Generic fallback based on keywords
     if any(k in clean for k in ["press", "bench", "push", "fly", "lateral", "tricep"]):
         return "Push", "Dumbbell" if "db" in clean else "Barbell", 0.2
@@ -151,7 +152,7 @@ def process_workbook(input_path: str, output_cleaned_path: str):
     print(f"Loading workbook: {input_path}")
     wb = openpyxl.load_workbook(input_path, data_only=False)
     wb_raw_val = openpyxl.load_workbook(input_path, data_only=True)
-    
+
     # 1. Blank out italicized cells and ensure formula dates in row 1 are populated
     italic_blanked_count = 0
     total_cells = 0
@@ -178,7 +179,7 @@ def process_workbook(input_path: str, output_cleaned_path: str):
 
     # 2. Re-read for evaluation with formulas evaluated
     wb_val = openpyxl.load_workbook(output_cleaned_path, data_only=True)
-    
+
     sheet_configs = [
         # (sheet_name, start_col, ex_col)
         ("Push", 5, 2),
@@ -363,9 +364,8 @@ def compute_summary_analytics(sessions):
     for target in ["Squat", "Flat Bench", "Deadlift", "Overhead Press"]:
         match = None
         for name, pr in all_time_prs.items():
-            if target.lower() in name.lower():
-                if match is None or pr["best_e1rm_lbs"] > match["best_e1rm_lbs"]:
-                    match = pr
+            if target.lower() in name.lower() and (match is None or pr["best_e1rm_lbs"] > match["best_e1rm_lbs"]):
+                match = pr
         if match:
             big_4[target] = match
 
@@ -385,7 +385,7 @@ def main():
     if not os.path.exists(source_file):
         source_file = os.path.join(LIFTING_DIR, "PPL Routine_raw.xlsx")
     if not os.path.exists(source_file):
-        print(f"Error: Could not find PPL Routine.xlsx in data/ or data/lifting/.")
+        print("Error: Could not find PPL Routine.xlsx in data/ or data/lifting/.")
         return
 
     os.makedirs(LIFTING_DIR, exist_ok=True)

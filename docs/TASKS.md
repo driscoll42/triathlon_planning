@@ -7,7 +7,7 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
 - [~] TASK-086 Test reliability, CI (PR #56).
 - [~] TASK-089 Invariant audit and fuzz (EXP-025).
-- [!] TASK-084 Taper miss recurred (EXP-024, 025).
+- [!] TASK-084 Capture another Ironman taper miss (EXP-024).
 
 ## Next — [Athlete trials](COACH_WEB.md)
 
@@ -16,16 +16,17 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 
 ## Docs
 
+- [~] TASK-090 Ruff, pyright, split io modules (PR #57).
 - [~] TASK-088 Audit docs against code ([PR](https://github.com/driscoll42/triathlon_planning/pull/55)).
 - [ ] TASK-091 Add or drop the Phase-B MIP start (ADR-029).
-- [ ] TASK-092 Enforce barbell share and 10 sets in season solves (INVARIANTS §2).
+- [ ] TASK-092 Enforce strength minimums in season solves (INVARIANTS §2).
 - [ ] TASK-093 Reconcile recovery-week drop, 30% vs 15-25% (ADR-005).
 - [ ] TASK-094 Injury-status run caps (safety.md B).
 
 ## Blocked
 
 - [!] TASK-077 EXP-016 failed with 150 fallbacks, limit 139.
-- [!] TASK-078 Await validated rescue and merged calendar adapter.
+- [!] TASK-078 Await rescue and calendar adapter.
 
 ## [Awaiting evidence](experiments/INDEX.md)
 

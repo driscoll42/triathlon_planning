@@ -9,8 +9,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, Optional, Tuple
 
-from triplan.physiology.state import (ALPHA_ACUTE, ALPHA_CHRONIC, ALPHA_ODI_FAST, AthletePhysiologicalState,
-                                      alpha_odi_slow)
+from triplan.physiology.state import (
+    ALPHA_ACUTE,
+    ALPHA_CHRONIC,
+    ALPHA_ODI_FAST,
+    AthletePhysiologicalState,
+    alpha_odi_slow,
+)
 from triplan.solver.engine import session_quality as sq
 from triplan.solver.engine.carry_in import DayLoad, LoadState, WeekCarryIn
 from triplan.solver.safety_constraints import run_minutes as run_minutes_of

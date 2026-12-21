@@ -15,12 +15,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 import pandas as pd  # noqa: E402
 
-from triplan.physiology import load_model as lm  # noqa: E402
 from triplan.library.build import (  # noqa: E402
-    BIKE_ZONE_IF, RUN_ZONE_IF, ZONE_CORRECTIONS, _blank_row, derive_8020_rows, endurance_flags, endurance_loads, if_from_tss,
-    mechanical_strain, ans_cost, read_8020_scrape, zone_tss,
+    BIKE_ZONE_IF,
+    RUN_ZONE_IF,
+    ZONE_CORRECTIONS,
+    _blank_row,
+    ans_cost,
+    derive_8020_rows,
+    endurance_flags,
+    endurance_loads,
+    if_from_tss,
+    read_8020_scrape,
+    zone_tss,
 )
 from triplan.library.schema import WORKOUT_COLUMNS, validate_table  # noqa: E402
+from triplan.physiology import load_model as lm  # noqa: E402
 
 COLLISIONS = {"BIKE_DUR_OUT", "BIKE_TE1_PYR", "RUN_SS1_STR", "RUN_TB1_BRICK", "STR_MS1_HEAVY"}
 

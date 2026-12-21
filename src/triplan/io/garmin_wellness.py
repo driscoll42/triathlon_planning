@@ -8,9 +8,9 @@ rMSSD and Resting Heart Rate (RHR) plus sleep score, feeding
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import date, timedelta
-import json
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
