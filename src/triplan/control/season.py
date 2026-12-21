@@ -172,7 +172,7 @@ def generate_closed_loop_season_schedule(
         reentry_weeks = getattr(profile, "reentry_weeks", 0)
     if weeks_to_race is None and profile is not None and normalize_distance(profile.target_race_distance) == normalize_distance(dist):
         weeks_to_race = profile.weeks_to_race
-    season_matrix = build_season_matrix(dist, weeks_to_race, build_w, recovery_w, reentry_weeks)
+    season_matrix = build_season_matrix(dist, weeks_to_race, build_w, recovery_w, reentry_weeks or 0)
     maint_sessions = getattr(profile, "recovery_week_strength_sessions", 1)   # DECISION-009
     test_rules = dict(
         reentry_weeks=reentry_weeks,
@@ -203,6 +203,7 @@ def generate_closed_loop_season_schedule(
     for wk in season_matrix:
         week_num, phase_name, step_type, tss_factor, durability_w, req_strength = wk.as_tuple()
         in_reentry = wk.block == "reentry"
+        assert base_tss is not None, "base_tss is resolved from the profile or the distance default"
         target_tss = round(base_tss * tss_factor, 0)
 
         # 1. Tier 3 Mesocycle Configuration
@@ -265,6 +266,7 @@ def generate_closed_loop_season_schedule(
         # ceiling (1.35, 1.20 masters; TASK-022, ADR-035) are per-day linear rows inside the week's MILP, fed by
         # `carry` (TASK-018). There is no post-hoc strain-cap shrink here: the old ODI throttle had the wrong sign
         # (M(t) was all-sport TSS, C(t) run strain, so cutting run strain RAISED ODI) and is gone.
+        assert carry.load is not None, "carry-in always carries a load state in a season"
         acwr_cap, acwr_eps = carry.load.acwr_max, carry.load.acwr_eps
         keystone = keystone_kind(dist, wk.role, wk.block, keystone_ordinal)
 
@@ -471,7 +473,7 @@ def generate_closed_loop_season_schedule(
                 "TTE_Min": round(week_tte_min(plan["schedule"]), 1),     # TASK-023: week T^thr (threshold-or-harder minutes)
                 "TTE_Ref": round(tte_ref_in, 1),                         # the reference its goal was posed against (0 = no goal)
                 "TTE_Mode": cfg.tte_mode,
-                "WalkJog": (walkjog_stage(walkjog_n).label if walkjog_stage(walkjog_n) else ""),
+                "WalkJog": (stage.label if (stage := walkjog_stage(walkjog_n)) else ""),
                 "Long_Run_Ratio": round(plan["max_single_run_ratio"], 3),
                 **{f"Max_48h_{k}": round(v, 1) for k, v in peak_48h(plan["schedule"]).items()},   # TASK-040
                 "Ending_CTL": round(athlete_state.total_ctl, 1),

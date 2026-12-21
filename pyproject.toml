@@ -82,3 +82,27 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["triplan"]
+
+[tool.pyright]
+include = ["src/triplan"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+extraPaths = ["src"]
+# pandas/pandera-heavy modules and ad-hoc attribute objects are not annotated enough for basic mode yet: their
+# diagnostics are suppressed (they are still imported and inferred) until TASK-101 types them. Everything else is
+# at zero errors.
+# control/season.py is excluded outright: pyright spends >10 minutes inferring generate_closed_loop_season_schedule
+# (one ~400-line function); splitting it is TASK-101 and then it can rejoin the check.
+exclude = ["**/__pycache__", "src/triplan/control/season.py"]
+ignore = [
+    "src/triplan/library/build.py",
+    "src/triplan/library/loader.py",
+    "src/triplan/library/schema.py",
+    "src/triplan/library/clean_file.py",
+    "src/triplan/library/intervals.py",
+    "src/triplan/solver/highs_optimization.py",
+    "src/triplan/control/coach_web.py",
+    "src/triplan/control/coach_ledger.py",
+    "src/triplan/control/feasibility.py",
+    "src/triplan/cli.py",
+]

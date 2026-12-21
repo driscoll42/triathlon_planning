@@ -20,7 +20,7 @@ from triplan.solver.engine import session_quality as sq
 
 def recency_weights(carry_in: Optional[Any], window: int) -> Dict[str, float]:
     """``code -> sum over the last ``window`` weeks it was a key session of (window - k) / window`` (k = weeks ago - 1)."""
-    codes = getattr(carry_in, "recent_key_codes", ()) or ()
+    codes: Sequence[Sequence[str]] = getattr(carry_in, "recent_key_codes", ()) or ()
     window = max(0, min(int(window), len(codes)))
     out: Dict[str, float] = {}
     for k, week in enumerate(codes[:window]):

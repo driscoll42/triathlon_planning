@@ -63,6 +63,7 @@ def add_key_sessions(ctx: BuildContext) -> None:
     if ctx.reg is not None:
         slack = ctx.reg.add("reduce_key_sessions", f"key sessions >= {lo}", lo,
                             f"Key sessions: {{n}} fewer than the minimum of {lo}.")
+        assert slack is not None  # lo > 0 here, so the registry allocates the slack column
         m.add_row((np.append(cols, slack), np.append(vals, 1.0)), float(lo), INF, name="key_sessions_min")
     else:
         m.add_row((cols, vals), float(lo), INF, name="key_sessions_min")

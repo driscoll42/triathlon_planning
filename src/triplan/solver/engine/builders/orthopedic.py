@@ -13,7 +13,8 @@ from triplan.solver.safety_constraints import Tier1Registry, add_tier0_safety, a
 
 
 def make_hooks(ctx: BuildContext) -> None:
-    s_fn = (lambda i: int(ctx.s[i])) if ctx.s is not None else None
+    s_arr = ctx.s
+    s_fn = (lambda i: int(s_arr[i])) if s_arr is not None else None
     ctx.hooks = ctx.model.hooks(ctx.x, ctx.allowed, s_col=s_fn)
 
 
@@ -56,6 +57,7 @@ def add_weekly_run_strain_cap(ctx: BuildContext) -> None:
 
 def add_tier1(ctx: BuildContext) -> None:
     """Anchors, minimum sport frequencies, strides, heavy-strength count, rest days: named slacks."""
+    s_arr = ctx.s
     ctx.reg = Tier1Registry(ctx.hooks, ctx.cfg.get("tier1_relaxation_order", default=None))
     add_tier1_targets(
         ctx.reg, ctx.table.items, ctx.cfg.raw, ctx.sets,
@@ -64,5 +66,5 @@ def add_tier1(ctx: BuildContext) -> None:
         rest_day=lambda d: ctx.rest[d],
         rest_bounds_default=ctx.opt.rest_bounds_default,
         extra_members=ctx.table.extra_members,
-        s=(lambda i: int(ctx.s[i])) if ctx.s is not None else None,
+        s=(lambda i: int(s_arr[i])) if s_arr is not None else None,
     )

@@ -110,16 +110,20 @@ class _RecoveryEngine(UnifiedWeekEngine):
 
     def build_model(self):
         ctx = super().build_model()
-        columns = {int(ctx.s[i]): 1.0 for i, w in enumerate(ctx.table.items) if w.code in self.recovery_codes}
+        s_cols = ctx.s
+        assert s_cols is not None
+        columns = {int(s_cols[i]): 1.0 for i, w in enumerate(ctx.table.items) if w.code in self.recovery_codes}
         ctx.model.add_row(columns, 1.0, 1.0, name="rescue_key")
         if self.study_case:
             # Ignoring the constant 2P, -P*s -P*x_original charges P to move and 2P to omit.
             costs = ctx.model.costs()
             days = {w.code: d for d, ws in self.study_case.week.schedule.items()
                     if d > self.study_case.today for w in ws}
+            s_cols = ctx.s
+            assert s_cols is not None
             for i, w in enumerate(ctx.table.items):
                 if w.code in days:
-                    for col in (int(ctx.s[i]), ctx.x(i, days[w.code])):
+                    for col in (int(s_cols[i]), ctx.x(i, days[w.code])):
                         ctx.model.set_cost(col, costs[col] - 1000.0)
             if self.forward:
                 _forward_rows(ctx, self.study_case)
@@ -157,6 +161,7 @@ def _forward_rows(ctx, case):
     # Zero current-week load gives the conservative re-entry classification.
     start = case.week.carry.load
     future = _advanced_carry(case, {d: [] for d in ctx.days}).load
+    assert start is not None and future is not None, "rescue carry-ins carry a load state"
     upcoming = [following.schedule.get(d, []) for d in ctx.days]
     runs = [run_minutes(w) for ws in upcoming for w in ws if run_minutes(w) > 0]
     profile = case.profile

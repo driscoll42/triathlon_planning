@@ -86,6 +86,7 @@ def _score(profile, library, rows, seed=None):
     for strain, tss in rows:
         state.step_day(tss, strain, 0, tss, 0)
     load = initial_carry_in(state, profile, library).load
+    assert load is not None, "cold-start carry-in always carries a load state"
     values = (
         (load.odi_fast, load.odi_slow, load.odi_max, load.odi_eps),
         (load.run_acute, load.run_chronic, load.acwr_max, load.acwr_eps),

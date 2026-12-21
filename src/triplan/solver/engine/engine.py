@@ -22,7 +22,7 @@ pruning before ``WorkoutTable`` construction and the week-reversal symmetry row 
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 import highspy
 import numpy as np
@@ -70,7 +70,7 @@ class UnifiedWeekEngine:
 
     def __init__(self, workouts: Sequence[Any], config: Any, options: EngineOptions,
                  notes: Optional[List[str]] = None, carry_in: Optional[Any] = None,
-                 fixed_days: Optional[Dict[int, Sequence[Any]]] = None,
+                 fixed_days: Optional[Mapping[int, Sequence[Any]]] = None,
                  disallowed_hard_days: Optional[Sequence[int]] = None) -> None:
         self.config = config
         self.carry_in = carry_in           # WeekCarryIn (TASK-018): previous-week constants; None = isolated week
@@ -196,7 +196,7 @@ class UnifiedWeekEngine:
             strength.add_muscle_links(ctx)
         elif opt.session_model == "single_per_day":
             calendar.add_day_counts(ctx)
-            calendar.add_exact_count(ctx, opt.legacy.num_workouts)
+            calendar.add_exact_count(ctx, ctx.legacy.num_workouts)
             calendar.add_duration_caps(ctx, skip_zero_cap=True)
         else:
             raise ValueError(f"unknown session_model {opt.session_model!r}")

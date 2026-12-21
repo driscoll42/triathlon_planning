@@ -38,7 +38,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Tuple, cast
 
 import numpy as np
 
@@ -48,7 +48,7 @@ DEFAULT_ZONE_WEIGHTS = (0.0, 0.0, 1.0 / 6.0, 1.0 / 3.0, 2.0 / 3.0, 1.0, 1.0)
 
 
 def _per_sport(default: float, **over: float) -> Dict[str, float]:
-    d = dict.fromkeys(ENDURANCE_SPORTS, default)
+    d: Dict[str, float] = dict.fromkeys(ENDURANCE_SPORTS, default)
     d.update(over)
     return d
 
@@ -153,7 +153,7 @@ def is_key(w: Any, p: SessionQualityParams) -> bool:
 
 def _replace(w: Any, **changes: Any) -> Any:
     if dataclasses.is_dataclass(w):
-        return dataclasses.replace(w, **changes)
+        return dataclasses.replace(cast(Any, w), **changes)
     c = copy.copy(w)
     for k, v in changes.items():
         setattr(c, k, v)

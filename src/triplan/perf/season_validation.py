@@ -19,7 +19,7 @@ import io
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, cast
 
 import pandas as pd
 
@@ -56,7 +56,7 @@ def reference_profile(base: Optional[Any] = None) -> Any:
     from triplan.physiology.athlete_profile import CURRENT_ATHLETE
     base = base or CURRENT_ATHLETE
     return replace(
-        base,
+        cast(Any, base),
         name="reference_unconstrained",
         daily_time_caps=[90.0, 120.0, 90.0, 120.0, 90.0, 300.0, 240.0],
         weekday_single_workout_cap=120.0,
@@ -363,7 +363,7 @@ def run_one(profile_name: str, distance: str, time_limit_per_week: float = 3.5,
         "max_raw_acwr": float(summary.Max_Run_ACWR.max()) if len(summary) else 0.0,
         "tss_ratio": float((summary.Solved_TSS / summary.Target_TSS.clip(lower=1)).median()) if len(summary) else 0.0,
         "tss_by_type": _tss_by_type(summary),
-        "summary_records": summary[["Week", "Phase", "Step_Type", "Target_TSS", "Solved_TSS", "Relaxations"]].to_dict("records"),
+        "summary_records": cast(Any, summary[["Week", "Phase", "Step_Type", "Target_TSS", "Solved_TSS", "Relaxations"]]).to_dict("records"),
     })
     return m
 
@@ -419,7 +419,7 @@ def render_markdown(results: Sequence[Dict[str, Any]]) -> str:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or " ").splitlines()[0])
     ap.add_argument("--distances", nargs="+", default=list(DISTANCES))
     ap.add_argument("--profiles", nargs="+", default=["current", "reference"], choices=["current", "reference"])
     ap.add_argument("--time-limit", type=float, default=3.5)

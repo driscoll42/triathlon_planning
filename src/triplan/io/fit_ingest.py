@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 import fitparse
+import fitparse.records
 import numpy as np
 
 from triplan.physiology.athlete_profile import CURRENT_ATHLETE

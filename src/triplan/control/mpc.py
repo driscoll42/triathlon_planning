@@ -3,7 +3,7 @@
 import copy
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -533,7 +533,7 @@ class ClosedLoopMPCController:
         library: Sequence[CandidateWorkout],
         config: MesoCycleTargetsAndConstraints,
         today_day_idx: int,
-        completed_days: Dict[int, Sequence[Any]],
+        completed_days: Mapping[int, Sequence[Any]],
         today_readiness_alpha: Optional[float] = None,
         carry_in: Optional[Any] = None,
         k_plans: int = 1,

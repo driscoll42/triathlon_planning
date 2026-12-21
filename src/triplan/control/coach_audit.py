@@ -181,7 +181,7 @@ def _coverage(records):
         }
         first, last = (min(dates), max(dates)) if dates else (None, None)
         gaps = []
-        if first:
+        if first and last:
             gaps = [
                 day.isoformat()
                 for n in range((last - first).days + 1)

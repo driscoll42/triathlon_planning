@@ -26,7 +26,7 @@ import numpy as np
 
 INF = float(highspy.kHighsInf)
 
-Coeffs = Union[Mapping[int, float], Tuple[Sequence[int], Sequence[float]]]
+Coeffs = Union[Mapping[int, float], Tuple[Union[Sequence[int], np.ndarray], Union[Sequence[float], np.ndarray]]]
 
 
 class _Buf:

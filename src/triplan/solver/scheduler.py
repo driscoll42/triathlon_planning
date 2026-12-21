@@ -18,7 +18,7 @@ Key Architecture:
     * Tier 2: Weekly Receding-Horizon Update (Banister PMC, EWMA ACWR, ODI)
     * Tier 3: Mesocycle 3:1 Step-Cycles & Fast-Decay Taper
 """
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from triplan.model.candidates import CandidateWorkout, MesoCycleTargetsAndConstraints
 from triplan.solver.engine.config import (
@@ -61,7 +61,7 @@ class TriathlonMILPScheduler:
         workouts: List[CandidateWorkout],
         config: MesoCycleTargetsAndConstraints,
         carry_in: Optional[Any] = None,
-        fixed_days: Optional[Dict[int, Sequence[Any]]] = None,
+        fixed_days: Optional[Mapping[int, Sequence[Any]]] = None,
         disallowed_hard_days: Optional[Sequence[int]] = None,
     ) -> None:
         self.workouts = list(workouts)

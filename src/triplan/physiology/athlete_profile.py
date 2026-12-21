@@ -414,7 +414,7 @@ class AthleteProfile:
         base_cfg.intensity_low_min = self.intensity_low_min
         base_cfg.intensity_low_target = self.intensity_low_target
         base_cfg.intensity_mod_high_max = self.intensity_mod_high_max
-        base_cfg.key_sessions_per_week = tuple(self.key_sessions_per_week)
+        base_cfg.key_sessions_per_week = (self.key_sessions_per_week[0], self.key_sessions_per_week[1])
         base_cfg.am_pm_min_gap_h = self.am_pm_min_gap_h
         # Phase-specific override: in taper, recovery, or race week, drop heavy strength but keep
         # maintenance sessions (DECISION-009: strength is co-equal, >=1 maintenance session).
