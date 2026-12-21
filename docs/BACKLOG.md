@@ -67,6 +67,17 @@ GEMINI.md §3 and INVARIANTS §2 call the 60% Olympic barbell set share, the 10 
 
 ADR-005 and INVARIANTS §3 state a 15-25% recovery-week reduction. `control/periodization.py` sets `RECOVERY_RATIO = 0.70` (step label "Recovery Deload (-30%)"). Confirm the intended value with the athlete, then change the code or the two documents. Do not edit INVARIANTS without a decision.
 
+## Phase 8 — Tooling follow-ups (TASK-090)
+
+### TASK-100 — Typing modernization
+ruff ignores UP006/UP007/UP035/UP045 (`typing.List/Optional` to builtins and `X | None`, about 1,200 sites) and B905 (`zip(strict=)` changes behaviour on ragged input). Apply per package with `ruff --fix` and review the zip sites, then drop the ignores.
+
+### TASK-101 — Type the suppressed modules
+pyright basic suppresses diagnostics in `library/{build,loader,schema,clean_file,intervals}.py`, `solver/highs_optimization.py`, `control/{coach_web,coach_ledger,feasibility}.py` and `cli.py` (pandas/pandera objects, ad-hoc attribute classes). It excludes `control/season.py` because inferring `generate_closed_loop_season_schedule` (about 400 lines) takes over ten minutes. Split that function, annotate the rest, remove the entries from `[tool.pyright]`.
+
+### TASK-102 — Rule-set tightening
+Revisit the ruff ignores for C408 (`dict()` calls), SIM108 and per-file E701/UP042 (`class X(str, Enum)` to `StrEnum` changes `str()`); consider `ruff format` once the team accepts the diff.
+
 ### Phase 6 study questions
 
 - **EXP-016** Compare the frozen EXP-012 prototype with a disruption penalty and following-week checks, changing one factor at a time. Reuse the eight seasons and original recovery, churn, safety and runtime gates.
