@@ -18,7 +18,6 @@ One WeekModel (ADR-017). Review ADR-012 on 2027-05-15.
 - [ ] TASK-092 Enforce strength minimums in season solves (INVARIANTS §2).
 - [ ] TASK-093 Reconcile recovery-week drop, 30% vs 15-25% (ADR-005).
 - [ ] TASK-094 Injury-status run caps (safety.md B).
-- [~] TASK-103 Expose charter and skills to every agent ([PR #60](https://github.com/driscoll42/triathlon_planning/pull/60)).
 - [ ] TASK-095 Make the single-run diagnosis budget load-independent.
 
 ## Blocked

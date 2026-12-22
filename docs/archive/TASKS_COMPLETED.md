@@ -481,3 +481,6 @@ Corrected `optimizer_math.md`, `optimizer_explained.md`, `optimizer.md` and stal
 
 ruff and pyright (basic) clean over `src/triplan`, with a CI lint job. `io/trainingpeaks.py` and `io/workout_review.py` became packages with the old import paths re-exported. No bugs found. Follow-ups: TASK-100 to TASK-102.
 
+### [x] TASK-103 — Expose charter and skills to every agent · [PR #60](https://github.com/driscoll42/triathlon_planning/pull/60)
+
+`.claude/skills` links to `.agents/skills`, and `block-review` gained a harness-neutral Option C. Windows clones with `core.symlinks=false` checked the charter links out as text files, so Codex and Claude never loaded it; `ReadMe.md` has the clone setting and repair steps. Codex and Claude confirmed loading the charter and both skills; Antigravity and an end-to-end Option C review were not run.
