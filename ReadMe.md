@@ -102,7 +102,8 @@ Benchmarked on an AMD Ryzen 9 5950X (32 logical threads) across 10,000 iteration
 triathlon_planning/
 ├── .agents/                    # Multi-agent operating charters and engineering directives
 │   ├── AGENTS.md
-│   └── GEMINI.md
+│   ├── GEMINI.md
+│   └── skills/                 # Agent skills (.claude/skills links here)
 ├── config/                     # Environment and credentials (gitignored secrets)
 │   ├── .env.example
 │   ├── trainingpeak.env
@@ -160,6 +161,12 @@ triathlon_planning/
    ```bash
    git clone https://github.com/your-username/triathlon_planning.git
    cd triathlon_planning
+   ```
+   **Windows:** the agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills`) are symlinks. Turn on Developer Mode and clone with `git clone -c core.symlinks=true <url>`. To repair an existing clone, run this in Git Bash from the repository root (it discards local edits to the link files):
+   ```bash
+   git config core.symlinks true
+   links=$(git ls-files -s | awk '$1 == 120000 {print $4}')
+   rm -rf $links && git checkout -- $links
    ```
 
 2. **Create and activate a virtual environment:**
